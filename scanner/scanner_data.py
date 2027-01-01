@@ -15,7 +15,7 @@ import pandas as pd
 import yfinance as yf
 
 VIENNA = ZoneInfo("Europe/Vienna")
-OUT = "/workspace/scanner/scanner_data.json"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scanner_data.json")
 
 # Märkte = aktuelle TradingView-Alarme (Konto Anerlami), Stand 01.01.2027 laut Trading Experte.
 # alert_levels: nur Preisalarme, die aktuell noch in der Alarmliste stehen (beide ausgelöst, "nur einmal").

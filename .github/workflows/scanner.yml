@@ -2,8 +2,8 @@ name: Markt-Scanner neu berechnen
 
 on:
   schedule:
-    # Werktags stündlich (Wiener Zeit)
-    - cron: "5 * * * 1-5"
+    # Werktags alle 15 Minuten, ganztägig (Wiener Zeit)
+    - cron: "*/15 * * * 1-5"
       timezone: "Europe/Vienna"
     # Wochenende alle 4 Stunden (Bitcoin handelt durchgehend)
     - cron: "5 */4 * * 0,6"
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -30,8 +30,22 @@ jobs:
           cache: pip
           cache-dependency-path: scanner/requirements.txt
 
+      - name: Installierte Abhängigkeiten wiederherstellen
+        id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/scanner-venv
+          key: scanner-venv-v1-${{ runner.os }}-${{ runner.arch }}-py313-${{ hashFiles('scanner/requirements.txt') }}
+
       - name: Abhängigkeiten installieren
-        run: pip install -r scanner/requirements.txt
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.venv-cache.outputs.cache-hit }}" != "true" ]; then
+            rm -rf "$RUNNER_TEMP/scanner-venv"
+            python -m venv "$RUNNER_TEMP/scanner-venv"
+            "$RUNNER_TEMP/scanner-venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: -r scanner/requirements.txt
+          fi
+          echo "$RUNNER_TEMP/scanner-venv/bin" >> "$GITHUB_PATH"
 
       - name: Scanner berechnen
         env:
@@ -67,11 +81,51 @@ jobs:
           fi
           git config user.name "markt-scanner"
           git config user.email "markt-scanner@users.noreply.github.com"
+          SAVED="$RUNNER_TEMP/generated-data.json"
+          cp data.json "$SAVED"
+          STAND=$(python -c "import json;print(json.load(open('data.json'))['stand'])")
           git add data.json
-          git commit -m "Scanner-Daten aktualisieren ($(python -c "import json;print(json.load(open('data.json'))['stand'])"))"
-          for i in 1 2 3; do
-            if git push; then exit 0; fi
-            git pull --rebase origin main
-            sleep 3
+          git commit -m "Scanner-Daten aktualisieren ($STAND)"
+
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Push fehlgeschlagen (Versuch $i von 5)."
+            if [ "$i" -eq 5 ]; then break; fi
+            sleep $((i * 2))
+            if ! git fetch origin main; then continue; fi
+
+            if git rebase origin/main; then
+              :
+            else
+              git rebase --abort
+              # Nur data.json wurde hier geändert: bei Konflikt den neueren Datenstand behalten.
+              git reset --hard origin/main
+              python - "$SAVED" <<'PY'
+          import json, shutil, sys
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          def timestamp(path):
+              with open(path, encoding="utf-8") as f:
+                  j = json.load(f)
+              if j.get("generated_at"):
+                  return datetime.fromisoformat(j["generated_at"]).timestamp()
+              return datetime.strptime(j["stand"], "%d.%m.%Y %H:%M").replace(tzinfo=ZoneInfo("Europe/Vienna")).timestamp()
+
+          saved = sys.argv[1]
+          if timestamp(saved) > timestamp("data.json"):
+              shutil.copyfile(saved, "data.json")
+          else:
+              print("GitHub hat bereits einen gleich alten oder neueren Datenstand.")
+          PY
+              git add data.json
+              if ! git diff --cached --quiet; then
+                git commit -m "Scanner-Daten aktualisieren ($STAND)"
+              else
+                echo "Keine neuere Änderung zu veröffentlichen."
+                exit 0
+              fi
+            fi
           done
+          echo "data.json konnte nicht veröffentlicht werden." >&2
           exit 1

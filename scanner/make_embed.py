@@ -26,6 +26,6 @@ for m in j['markets']:
         h4=dict(rsi=rr(m['h4']['rsi'],1), roc10=rr(m['h4']['roc10']), atr_pct=rr(m['h4']['atr_pct']), don_pos=rr(m['h4']['don_pos']*100,0), don_break=m['h4']['don_break']),
         d1=dict(rsi=rr(m['d1']['rsi'],1), roc10=rr(m['d1']['roc10'])),
         trace=m['trace'], h12=h))
-txt = json.dumps(dict(stand=j['stand'], markets=out), ensure_ascii=False, separators=(',', ':'))
+txt = json.dumps(dict(stand=j['stand'], **({'generated_at': j['generated_at']} if j.get('generated_at') else {}), markets=out), ensure_ascii=False, separators=(',', ':'))
 open(os.path.join(HERE, 'embed.json'), 'w').write(txt)
 print(len(txt), j['stand'])

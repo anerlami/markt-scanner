@@ -32,6 +32,7 @@ body { -webkit-text-size-adjust: 100%; }
 .scn-reload { flex: 1 1 200px; min-width: 0; max-width: 100%; }
 .scn-reload button { width: 100%; min-height: 44px; padding: 10px 14px; background: #3B9EFF; border: 1px solid #3B9EFF; border-radius: 5px; color: #04070c; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .scn-reload button:disabled { opacity: .7; cursor: wait; }
+.scn-recalc { margin-bottom: 7px; }
 .scn-progress { width: 100%; height: 5px; overflow: hidden; border-radius: 3px; background: #0a1220; border: 1px solid #1E4E80; margin-top: 7px; }
 .scn-progress > div { width: 100%; height: 100%; transform-origin: left center; background: #35dc82; transform: scaleX(0.03); }
 .scn-progress.running > div { animation: scnProg 1.2s ease-in-out infinite; transform: scaleX(0.28); }
@@ -85,6 +86,9 @@ var MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', mo
 var TECHNO = "'Bahnschrift', 'Eurostile', 'Trebuchet MS', ui-monospace, SFMono-Regular, monospace";
 var DATA = null, sel = null, filter = "ALLE";
 var fb = "idle", fbTimer = null, loading = false;
+// Nach dem Cloudflare-Deploy hier die Worker-Basisadresse eintragen, z. B. https://markt-scanner-live.<konto>.workers.dev
+const WORKER_URL = "";
+var recalc = "idle", recalcMsg = "", recalcTimer = null, recalcActive = false;
 
 function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
 function sigColor(s) { return s === "LONG-BEREIT" ? C.green : s === "SHORT-BEREIT" ? C.red : s === "BLOCKIERT" ? C.gray : C.light; }
@@ -273,7 +277,11 @@ function render() {
     '<div style="min-width:0"><div style="font-family:' + TECHNO + ';font-size:23px;font-weight:800;letter-spacing:2.5px;color:' + C.text + ';line-height:1.1">MARKT<span style="color:' + C.amber + '">-SCANNER</span></div>' +
     '<div style="font-size:9px;color:' + C.light + ';letter-spacing:1px;margin-top:3px">TRADINGVIEW-ALARME · ANERLAMI · H4 / DAILY / H12-H1</div></div></div>' +
     '<div style="font-size:10px;color:' + C.muted + ';text-align:left;border-left:2px solid ' + C.amber + ';padding-left:8px"><div style="color:' + C.light + ';letter-spacing:1px">● STAND</div><div id="stand" style="color:' + C.text + ';font-size:11px;margin-top:2px">' + esc(DATA.stand) + ' Wien</div></div>' +
-    '<div class="scn-reload"><button id="reload" type="button"' + (loading ? " disabled" : "") + '>Neu laden</button>' +
+    '<div class="scn-reload">' +
+    (WORKER_URL ? '<div class="scn-recalc"><button id="recompute" type="button"' + (recalcActive ? " disabled" : "") + '>Jetzt neu berechnen</button>' +
+      (recalc !== "idle" ? '<div class="scn-progress ' + recalc + '" role="progressbar" aria-label="Neuberechnung"><div></div></div><div role="status" aria-live="polite" class="scn-msg ' + recalc + '">' +
+        (recalc === "done" ? 'Fertig <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#35dc82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;width:12px;height:12px;margin-left:4px;vertical-align:-1px"><path d="M2.5 6.5 5 9l4.5-6"/></svg>' : esc(recalcMsg)) + '</div>' : "") + '</div>' : "") +
+    '<button id="reload" type="button"' + (loading || recalcActive ? " disabled" : "") + '>Neu laden</button>' +
     (fb !== "idle" ? '<div class="scn-progress ' + fb + '" role="progressbar" aria-label="Laden"><div></div></div><div role="status" aria-live="polite" class="scn-msg ' + fb + '">' +
       (fb === "running" ? "wird geladen…" : fb === "done" ? 'Fertig <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#35dc82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;width:12px;height:12px;margin-left:4px;vertical-align:-1px"><path d="M2.5 6.5 5 9l4.5-6"/></svg>' : "Laden fehlgeschlagen – nochmal versuchen") + '</div>' : "") +
     '</div></div>' +
@@ -438,7 +446,7 @@ function render() {
   s += '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:10px;color:' + C.muted + ';padding:0 4px"><span>LEGENDE</span>' +
     badge("LONG / BULLISCH", C.green, "▲") + badge("SHORT / BÄRISCH", C.red, "▼") + badge("NEUTRAL / BEOBACHTEN", C.light, "◆") + badge("BLOCKIERT / UNGÜLTIG", C.gray, "×") +
     '<span style="flex-basis:100%;line-height:1.5">Sparklines und farbige Seitenränder zeigen die Trendrichtung des Marktes (H4 + Daily); die Signal-Markierung zeigt, ob ein Handelssignal vorliegt.</span></div>' +
-    '<div style="margin-top:10px;font-size:10px;color:' + C.muted + ';line-height:1.6;padding:0 4px">Stand: ' + esc(DATA.stand) + ' (Europe/Vienna) · Neu berechnet werktags stündlich und am Wochenende alle 4 Stunden. „Neu laden“ holt den zuletzt veröffentlichten Stand.<br>Keine Anlageberatung; Kurse sind Näherungswerte (Yahoo-Futures/Index statt Broker-CFD).</div>';
+    '<div style="margin-top:10px;font-size:10px;color:' + C.muted + ';line-height:1.6;padding:0 4px">Stand: ' + esc(DATA.stand) + ' (Europe/Vienna) · Neu berechnet werktags alle 15 Minuten und am Wochenende alle 4 Stunden. „Neu laden“ holt den zuletzt veröffentlichten Stand.<br>Keine Anlageberatung; Kurse sind Näherungswerte (Yahoo-Futures/Index statt Broker-CFD).</div>';
 
   app.innerHTML = s;
   window.scrollTo(0, y);
@@ -447,14 +455,15 @@ function render() {
 function valid(j) { return j && typeof j.stand === "string" && Array.isArray(j.markets) && j.markets.length > 0; }
 
 function load(manual) {
-  if (loading) return Promise.resolve();
+  if (loading || recalcActive) return Promise.resolve();
   loading = true;
   if (manual) { clearTimeout(fbTimer); fb = "running"; if (DATA) render(); }
   return fetch("data.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (j) {
       if (!valid(j)) throw new Error("ungültige Daten");
-      DATA = j; loading = false;
+      if (!DATA || standTime(j) >= standTime(DATA)) DATA = j;
+      loading = false;
       if (manual) { fb = "done"; fbTimer = setTimeout(function () { fb = "idle"; render(); }, 3500); }
       render();
     })
@@ -466,11 +475,143 @@ function load(manual) {
     });
 }
 
+function standTime(j) {
+  if (!j) return -Infinity;
+  if (typeof j.generated_at === "string") {
+    var exact = Date.parse(j.generated_at);
+    if (isFinite(exact)) return exact;
+  }
+  var m = String(j.stand || "").match(/^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})$/);
+  if (!m) return -Infinity;
+  // Wiener Ortszeit in einen absoluten Zeitpunkt umrechnen.
+  var local = Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]);
+  function offset(t) {
+    var parts = {};
+    new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Vienna", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23" })
+      .formatToParts(new Date(t)).forEach(function (p) { parts[p.type] = p.value; });
+    return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute) - t;
+  }
+  var guess = local - offset(local);
+  return local - offset(guess);
+}
+
+function newerData(j, baselineTime) {
+  if (!valid(j)) return false;
+  return standTime(j) > baselineTime;
+}
+
+function setRecalc(state, message) {
+  recalc = state; recalcMsg = message || "";
+  if (DATA) render();
+}
+
+function recompute() {
+  if (!WORKER_URL || recalcActive) return;
+  clearTimeout(recalcTimer);
+  recalcActive = true;
+  var pressedAt = DATA;
+  var baseline = standTime(pressedAt);
+  var deadline = Date.now() + 4 * 60 * 1000;
+  var finished = false, pollTimer = null;
+  var controllers = [];
+
+  function cleanup() {
+    finished = true;
+    recalcActive = false;
+    clearTimeout(pollTimer);
+    clearTimeout(timeoutTimer);
+    controllers.forEach(function (c) { c.abort(); });
+    controllers = [];
+  }
+  function complete(j) {
+    if (finished) return;
+    DATA = j;
+    cleanup();
+    setRecalc("done", "");
+    recalcTimer = setTimeout(function () { if (!recalcActive) setRecalc("idle", ""); }, 3500);
+  }
+  function fail(message) {
+    if (finished) return;
+    cleanup();
+    setRecalc("failed", message);
+  }
+  var timeoutTimer = setTimeout(function () { fail("Keine neuen Daten – nochmal versuchen"); }, 4 * 60 * 1000);
+
+  function request(url, options) {
+    var c = new AbortController();
+    controllers.push(c);
+    return fetch(url, Object.assign({}, options, { signal:c.signal, cache:"no-store" })).finally(function () {
+      controllers = controllers.filter(function (x) { return x !== c; });
+    });
+  }
+  function fetchData() {
+    return request("data.json?t=" + Date.now()).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!valid(j)) throw new Error("ungültige Daten");
+      return j;
+    });
+  }
+  function schedulePoll() {
+    if (finished) return;
+    var remaining = deadline - Date.now();
+    if (remaining <= 0) { fail("Keine neuen Daten – nochmal versuchen"); return; }
+    pollTimer = setTimeout(poll, Math.min(10000, remaining));
+  }
+  function poll() {
+    if (finished) return;
+    if (Date.now() >= deadline) { fail("Keine neuen Daten – nochmal versuchen"); return; }
+    fetchData().then(function (j) {
+      if (finished) return;
+      if (newerData(j, baseline)) complete(j);
+      else schedulePoll();
+    }).catch(function () {
+      if (!finished) schedulePoll();
+    });
+  }
+
+  setRecalc("running", "wird neu berechnet…");
+  // Bereits veröffentlichten Stand vor dem Start als Ausgangspunkt nehmen.
+  var baselineWait, baselineClosed = false;
+  var initial = Promise.race([
+    fetchData().then(function (j) {
+      if (finished || baselineClosed) return;
+      if (newerData(j, baseline)) {
+        DATA = j;
+        baseline = standTime(j);
+        render();
+      }
+    }).catch(function () {}),
+    new Promise(function (resolve) { baselineWait = setTimeout(resolve, 5000); })
+  ]);
+  initial.then(function () {
+    baselineClosed = true;
+    clearTimeout(baselineWait);
+    if (finished) return;
+    var base = WORKER_URL.replace(/\/+$/, "");
+    var url = /\/recompute$/.test(base) ? base : base + "/recompute";
+    return request(url, { method:"POST" }).then(function (r) {
+      if (finished) return;
+      if (r.status === 429) {
+        setRecalc("running", "Läuft bereits – bitte kurz warten");
+        schedulePoll();
+        return;
+      }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      schedulePoll();
+    }).catch(function () {
+      if (!finished) fail("Neuberechnung fehlgeschlagen – nochmal versuchen");
+    });
+  });
+}
+
 document.getElementById("app").addEventListener("click", function (ev) {
   var t = ev.target;
-  var b = t.closest ? t.closest("[data-sel],[data-filter],#reload") : null;
+  var b = t.closest ? t.closest("[data-sel],[data-filter],#reload,#recompute") : null;
   if (!b) return;
-  if (b.id === "reload") { load(true); return; }
+  if (b.id === "recompute") { recompute(); return; }
+  if (b.id === "reload") { if (!recalcActive) load(true); return; }
   if (b.hasAttribute("data-filter")) { filter = b.getAttribute("data-filter"); render(); return; }
   sel = b.getAttribute("data-sel"); render();
 });

@@ -1,0 +1,744 @@
+{
+ "version": 1,
+ "markets": {
+  "GER40": {
+   "setup": {
+    "active": true,
+    "dir": 0,
+    "setup_type": null,
+    "start_time": "2026-12-10T16:28:00+00:00",
+    "start_kind": "sweep",
+    "sweep": {
+     "time": "2026-12-10T16:28:00+00:00",
+     "dir": 0,
+     "tf": null,
+     "level_name": null,
+     "sweep_type": null,
+     "trend": null,
+     "extra": null,
+     "wait_for": null,
+     "generic": true,
+     "text": "SWEEP"
+    },
+    "msb": null,
+    "entry_alert": null,
+    "levels": null,
+    "trend": null,
+    "sweep_type": null,
+    "invalidated": null,
+    "last_event": {
+     "time": "2026-12-10T16:28:00+00:00",
+     "kind": "sweep",
+     "dir": 0,
+     "subject": "Meldung: SWEEP",
+     "text": "SWEEP"
+    }
+   },
+   "history": [
+    {
+     "time": "2026-12-10T16:28:00+00:00",
+     "kind": "sweep",
+     "dir": 0,
+     "subject": "Meldung: SWEEP",
+     "text": "SWEEP",
+     "action": "setup"
+    }
+   ]
+  },
+  "NAS100": {
+   "setup": null,
+   "history": [
+    {
+     "time": "2026-12-28T15:15:17+00:00",
+     "kind": "entry",
+     "dir": 0,
+     "subject": "Meldung: Achtung Entry",
+     "text": "Achtung Entry",
+     "action": "entry_ohne_setup"
+    }
+   ]
+  },
+  "USDCAD": {
+   "setup": {
+    "active": true,
+    "dir": 1,
+    "setup_type": "H1 / H1",
+    "start_time": "2026-12-31T08:00:07+00:00",
+    "start_kind": "msb",
+    "sweep": null,
+    "msb": {
+     "time": "2026-12-31T08:00:07+00:00",
+     "dir": 1,
+     "tf": "H1",
+     "text": "USDCAD\nUSDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 1.44206\nStopp Loss: 1.4406\nTake Profit: 1.44425"
+    },
+    "entry_alert": null,
+    "levels": {
+     "entry": 1.44206,
+     "sl": 1.4406,
+     "tp": 1.44425,
+     "tp2": null,
+     "time": "2026-12-31T08:00:07+00:00",
+     "source": "MSB-Alarm"
+    },
+    "trend": "Counter-Trend",
+    "sweep_type": "Kein Liquidity Sweep",
+    "invalidated": null,
+    "last_event": {
+     "time": "2026-12-31T08:00:07+00:00",
+     "kind": "msb",
+     "dir": 1,
+     "subject": "Meldung: USDCAD",
+     "text": "USDCAD\nUSDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 1.44206\nStopp Loss: 1.4406\nTake Profit: 1.44425"
+    },
+    "orderblock": "bärischer HTF Orderblock wurde berührt"
+   },
+   "history": [
+    {
+     "time": "2026-12-30T15:00:07+00:00",
+     "kind": "msb",
+     "dir": -1,
+     "subject": "Meldung: USDCAD",
+     "text": "USDCAD\nUSDCAD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 1.44282\nStopp Loss: 1.44442\nTake Profit: 1.44042",
+     "action": "setup"
+    },
+    {
+     "time": "2026-12-31T08:00:07+00:00",
+     "kind": "msb",
+     "dir": 1,
+     "subject": "Meldung: USDCAD",
+     "text": "USDCAD\nUSDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 1.44206\nStopp Loss: 1.4406\nTake Profit: 1.44425",
+     "action": "setup"
+    }
+   ],
+   "previous": [
+    {
+     "active": false,
+     "dir": -1,
+     "setup_type": "H1 / H1",
+     "start_time": "2026-12-30T15:00:07+00:00",
+     "start_kind": "msb",
+     "sweep": null,
+     "msb": {
+      "time": "2026-12-30T15:00:07+00:00",
+      "dir": -1,
+      "tf": "H1",
+      "text": "USDCAD\nUSDCAD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 1.44282\nStopp Loss: 1.44442\nTake Profit: 1.44042"
+     },
+     "entry_alert": null,
+     "levels": {
+      "entry": 1.44282,
+      "sl": 1.44442,
+      "tp": 1.44042,
+      "tp2": null,
+      "time": "2026-12-30T15:00:07+00:00",
+      "source": "MSB-Alarm"
+     },
+     "trend": "Pro-Trend",
+     "sweep_type": "Kein Liquidity Sweep",
+     "invalidated": null,
+     "last_event": {
+      "time": "2026-12-30T15:00:07+00:00",
+      "kind": "msb",
+      "dir": -1,
+      "subject": "Meldung: USDCAD",
+      "text": "USDCAD\nUSDCAD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 1.44282\nStopp Loss: 1.44442\nTake Profit: 1.44042"
+     },
+     "orderblock": null,
+     "closed": {
+      "time": "2026-12-31T08:00:07+00:00",
+      "reason": "gegenläufiger Alarm"
+     }
+    }
+   ]
+  },
+  "SPX500": {
+   "setup": {
+    "active": true,
+    "dir": 1,
+    "setup_type": "H1 / H1",
+    "start_time": "2026-12-31T03:00:13+00:00",
+    "start_kind": "msb",
+    "sweep": null,
+    "msb": {
+     "time": "2026-12-31T03:00:13+00:00",
+     "dir": 1,
+     "tf": "H1",
+     "text": "SPX500\nSPX500USD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: Sweep findet im bullischen Orderblock statt!\nEntry: 7338.4\nStopp Loss: 7327.6\nTake Profit: 7354.6"
+    },
+    "entry_alert": {
+     "time": "2026-12-31T03:00:51+00:00",
+     "dir": 1,
+     "kind": "buy",
+     "text": "SPX500\nbuy"
+    },
+    "levels": {
+     "entry": 7338.4,
+     "sl": 7327.6,
+     "tp": 7354.6,
+     "tp2": null,
+     "time": "2026-12-31T03:00:13+00:00",
+     "source": "MSB-Alarm"
+    },
+    "trend": "Counter-Trend",
+    "sweep_type": "Kein Liquidity Sweep",
+    "invalidated": null,
+    "last_event": {
+     "time": "2026-12-31T03:00:51+00:00",
+     "kind": "entry",
+     "dir": 1,
+     "subject": "Meldung: SPX500",
+     "text": "SPX500\nbuy"
+    },
+    "orderblock": "Sweep findet im bullischen Orderblock statt!"
+   },
+   "history": [
+    {
+     "time": "2026-12-30T16:00:19+00:00",
+     "kind": "msb",
+     "dir": -1,
+     "subject": "Meldung: SPX500",
+     "text": "SPX500\nSPX500USD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock Sweep findet im bullischen Orderblock statt!\nEntry: 7399.8\nStopp Loss: 7419\nTake Profit: 7371",
+     "action": "setup"
+    },
+    {
+     "time": "2026-12-31T03:00:13+00:00",
+     "kind": "msb",
+     "dir": 1,
+     "subject": "Meldung: SPX500",
+     "text": "SPX500\nSPX500USD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: Sweep findet im bullischen Orderblock statt!\nEntry: 7338.4\nStopp Loss: 7327.6\nTake Profit: 7354.6",
+     "action": "setup"
+    },
+    {
+     "time": "2026-12-31T03:00:51+00:00",
+     "kind": "entry",
+     "dir": 1,
+     "subject": "Meldung: SPX500",
+     "text": "SPX500\nbuy",
+     "action": "entry"
+    }
+   ],
+   "previous": [
+    {
+     "active": false,
+     "dir": -1,
+     "setup_type": "H1 / H1",
+     "start_time": "2026-12-30T16:00:19+00:00",
+     "start_kind": "msb",
+     "sweep": null,
+     "msb": {
+      "time": "2026-12-30T16:00:19+00:00",
+      "dir": -1,
+      "tf": "H1",
+      "text": "SPX500\nSPX500USD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock Sweep findet im bullischen Orderblock statt!\nEntry: 7399.8\nStopp Loss: 7419\nTake Profit: 7371"
+     },
+     "entry_alert": null,
+     "levels": {
+      "entry": 7399.8,
+      "sl": 7419.0,
+      "tp": 7371.0,
+      "tp2": null,
+      "time": "2026-12-30T16:00:19+00:00",
+      "source": "MSB-Alarm"
+     },
+     "trend": "Pro-Trend",
+     "sweep_type": "Kein Liquidity Sweep",
+     "invalidated": null,
+     "last_event": {
+      "time": "2026-12-30T16:00:19+00:00",
+      "kind": "msb",
+      "dir": -1,
+      "subject": "Meldung: SPX500",
+      "text": "SPX500\nSPX500USD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock Sweep findet im bullischen Orderblock statt!\nEntry: 7399.8\nStopp Loss: 7419\nTake Profit: 7371"
+     },
+     "orderblock": null,
+     "closed": {
+      "time": "2026-12-31T03:00:13+00:00",
+      "reason": "gegenläufiger Alarm"
+     }
+    }
+   ]
+  },
+  "BTCUSD": {
+   "setup": {
+    "active": true,
+    "dir": -1,
+    "setup_type": "H1 / H1",
+    "start_time": "2027-01-01T15:00:04+00:00",
+    "start_kind": "msb",
+    "sweep": null,
+    "msb": {
+     "time": "2027-01-01T15:00:04+00:00",
+     "dir": -1,
+     "tf": "H1",
+     "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 49027.55\nStopp Loss: 49590.99\nTake Profit: 48182.39"
+    },
+    "entry_alert": {
+     "time": "2027-01-01T15:00:29+00:00",
+     "dir": -1,
+     "kind": "sell",
+     "text": "BTCUSD\nsell"
+    },
+    "levels": {
+     "entry": 49027.55,
+     "sl": 49590.99,
+     "tp": 48182.39,
+     "tp2": null,
+     "time": "2027-01-01T15:00:04+00:00",
+     "source": "MSB-Alarm"
+    },
+    "trend": "Pro-Trend",
+    "sweep_type": "Kein Liquidity Sweep",
+    "invalidated": null,
+    "last_event": {
+     "time": "2027-01-01T15:00:29+00:00",
+     "kind": "entry",
+     "dir": -1,
+     "subject": "Meldung: BTCUSD",
+     "text": "BTCUSD\nsell"
+    },
+    "orderblock": null
+   },
+   "history": [
+    {
+     "time": "2026-12-30T17:51:53+00:00",
+     "kind": "entry",
+     "dir": 1,
+     "subject": "Meldung: BTCUSD",
+     "text": "BTCUSD\nbuy",
+     "action": "entry_ohne_setup"
+    },
+    {
+     "time": "2026-12-31T16:00:19+00:00",
+     "kind": "msb",
+     "dir": -1,
+     "subject": "Meldung: BTCUSD",
+     "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 50615.64\nStopp Loss: 51176.29\nTake Profit: 49774.665",
+     "action": "setup"
+    },
+    {
+     "time": "2027-01-01T15:00:04+00:00",
+     "kind": "msb",
+     "dir": -1,
+     "subject": "Meldung: BTCUSD",
+     "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 49027.55\nStopp Loss: 49590.99\nTake Profit: 48182.39",
+     "action": "setup"
+    },
+    {
+     "time": "2027-01-01T15:00:29+00:00",
+     "kind": "entry",
+     "dir": -1,
+     "subject": "Meldung: BTCUSD",
+     "text": "BTCUSD\nsell",
+     "action": "entry"
+    }
+   ],
+   "previous": [
+    {
+     "active": false,
+     "dir": -1,
+     "setup_type": "H1 / H1",
+     "start_time": "2026-12-31T16:00:19+00:00",
+     "start_kind": "msb",
+     "sweep": null,
+     "msb": {
+      "time": "2026-12-31T16:00:19+00:00",
+      "dir": -1,
+      "tf": "H1",
+      "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 50615.64\nStopp Loss: 51176.29\nTake Profit: 49774.665"
+     },
+     "entry_alert": null,
+     "levels": {
+      "entry": 50615.64,
+      "sl": 51176.29,
+      "tp": 49774.665,
+      "tp2": null,
+      "time": "2026-12-31T16:00:19+00:00",
+      "source": "MSB-Alarm"
+     },
+     "trend": "Pro-Trend",
+     "sweep_type": "Kein Liquidity Sweep",
+     "invalidated": null,
+     "last_event": {
+      "time": "2026-12-31T16:00:19+00:00",
+      "kind": "msb",
+      "dir": -1,
+      "subject": "Meldung: BTCUSD",
+      "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 50615.64\nStopp Loss: 51176.29\nTake Profit: 49774.665"
+     },
+     "orderblock": null,
+     "closed": {
+      "time": "2027-01-01T15:00:04+00:00",
+      "reason": "neuer Market Structure Shift"
+     }
+    }
+   ]
+  },
+  "XAUUSD": {
+   "setup": {
+    "active": true,
+    "dir": -1,
+    "setup_type": "H1 / H1",
+    "start_time": "2026-12-31T11:00:02+00:00",
+    "start_kind": "msb",
+    "sweep": null,
+    "msb": {
+     "time": "2026-12-31T11:00:02+00:00",
+     "dir": -1,
+     "tf": "H1",
+     "text": "XAU\nXAUUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 3555.51\nStopp Loss: 3574.085\nTake Profit: 3527.6475"
+    },
+    "entry_alert": {
+     "time": "2026-12-31T11:18:08+00:00",
+     "dir": -1,
+     "kind": "sell",
+     "text": "XAU\nsell"
+    },
+    "levels": {
+     "entry": 3555.51,
+     "sl": 3574.085,
+     "tp": 3527.6475,
+     "tp2": null,
+     "time": "2026-12-31T11:00:02+00:00",
+     "source": "MSB-Alarm"
+    },
+    "trend": "Pro-Trend",
+    "sweep_type": "Kein Liquidity Sweep",
+    "invalidated": null,
+    "last_event": {
+     "time": "2026-12-31T11:18:08+00:00",
+     "kind": "entry",
+     "dir": -1,
+     "subject": "Meldung: XAU",
+     "text": "XAU\nsell"
+    },
+    "orderblock": null
+   },
+   "history": [
+    {
+     "time": "2026-12-31T03:00:05+00:00",
+     "kind": "msb",
+     "dir": 1,
+     "subject": "Meldung: XAU",
+     "text": "XAU\nXAUUSD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 3537.245\nStopp Loss: 3509.155\nTake Profit: 3579.38",
+     "action": "setup"
+    },
+    {
+     "time": "2026-12-31T11:00:02+00:00",
+     "kind": "msb",
+     "dir": -1,
+     "subject": "Meldung: XAU",
+     "text": "XAU\nXAUUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 3555.51\nStopp Loss: 3574.085\nTake Profit: 3527.6475",
+     "action": "setup"
+    },
+    {
+     "time": "2026-12-31T11:18:08+00:00",
+     "kind": "entry",
+     "dir": -1,
+     "subject": "Meldung: XAU",
+     "text": "XAU\nsell",
+     "action": "entry"
+    }
+   ],
+   "previous": [
+    {
+     "active": false,
+     "dir": 1,
+     "setup_type": "H1 / H1",
+     "start_time": "2026-12-31T03:00:05+00:00",
+     "start_kind": "msb",
+     "sweep": null,
+     "msb": {
+      "time": "2026-12-31T03:00:05+00:00",
+      "dir": 1,
+      "tf": "H1",
+      "text": "XAU\nXAUUSD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 3537.245\nStopp Loss: 3509.155\nTake Profit: 3579.38"
+     },
+     "entry_alert": null,
+     "levels": {
+      "entry": 3537.245,
+      "sl": 3509.155,
+      "tp": 3579.38,
+      "tp2": null,
+      "time": "2026-12-31T03:00:05+00:00",
+      "source": "MSB-Alarm"
+     },
+     "trend": "Counter-Trend",
+     "sweep_type": "Kein Liquidity Sweep",
+     "invalidated": null,
+     "last_event": {
+      "time": "2026-12-31T03:00:05+00:00",
+      "kind": "msb",
+      "dir": 1,
+      "subject": "Meldung: XAU",
+      "text": "XAU\nXAUUSD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 3537.245\nStopp Loss: 3509.155\nTake Profit: 3579.38"
+     },
+     "orderblock": "bärischer HTF Orderblock wurde berührt",
+     "closed": {
+      "time": "2026-12-31T11:00:02+00:00",
+      "reason": "gegenläufiger Alarm"
+     }
+    }
+   ]
+  },
+  "AUDCAD": {
+   "setup": {
+    "active": true,
+    "dir": 1,
+    "setup_type": "H1 / H1",
+    "start_time": "2026-12-31T15:00:25+00:00",
+    "start_kind": "msb",
+    "sweep": null,
+    "msb": {
+     "time": "2026-12-31T15:00:25+00:00",
+     "dir": 1,
+     "tf": "H1",
+     "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93639\nStopp Loss: 0.9349\nTake Profit: 0.938625"
+    },
+    "entry_alert": {
+     "time": "2026-12-31T15:19:03+00:00",
+     "dir": 1,
+     "kind": "buy",
+     "text": "AUDCAD\nbuy"
+    },
+    "levels": {
+     "entry": 0.93639,
+     "sl": 0.9349,
+     "tp": 0.938625,
+     "tp2": null,
+     "time": "2026-12-31T15:00:25+00:00",
+     "source": "MSB-Alarm"
+    },
+    "trend": "Counter-Trend",
+    "sweep_type": "Kein Liquidity Sweep",
+    "invalidated": null,
+    "last_event": {
+     "time": "2026-12-31T15:19:03+00:00",
+     "kind": "entry",
+     "dir": 1,
+     "subject": "Meldung: AUDCAD",
+     "text": "AUDCAD\nbuy"
+    },
+    "orderblock": "bullischer UND bärischer HTF Orderblock wurden berührt!"
+   },
+   "history": [
+    {
+     "time": "2026-12-31T03:00:11+00:00",
+     "kind": "msb",
+     "dir": 1,
+     "subject": "Meldung: AUDCAD",
+     "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93422\nStopp Loss: 0.93308\nTake Profit: 0.93593",
+     "action": "setup"
+    },
+    {
+     "time": "2026-12-31T15:00:25+00:00",
+     "kind": "msb",
+     "dir": 1,
+     "subject": "Meldung: AUDCAD",
+     "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93639\nStopp Loss: 0.9349\nTake Profit: 0.938625",
+     "action": "setup"
+    },
+    {
+     "time": "2026-12-31T15:19:03+00:00",
+     "kind": "entry",
+     "dir": 1,
+     "subject": "Meldung: AUDCAD",
+     "text": "AUDCAD\nbuy",
+     "action": "entry"
+    }
+   ],
+   "previous": [
+    {
+     "active": false,
+     "dir": 1,
+     "setup_type": "H1 / H1",
+     "start_time": "2026-12-31T03:00:11+00:00",
+     "start_kind": "msb",
+     "sweep": null,
+     "msb": {
+      "time": "2026-12-31T03:00:11+00:00",
+      "dir": 1,
+      "tf": "H1",
+      "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93422\nStopp Loss: 0.93308\nTake Profit: 0.93593"
+     },
+     "entry_alert": null,
+     "levels": {
+      "entry": 0.93422,
+      "sl": 0.93308,
+      "tp": 0.93593,
+      "tp2": null,
+      "time": "2026-12-31T03:00:11+00:00",
+      "source": "MSB-Alarm"
+     },
+     "trend": "Counter-Trend",
+     "sweep_type": "Kein Liquidity Sweep",
+     "invalidated": null,
+     "last_event": {
+      "time": "2026-12-31T03:00:11+00:00",
+      "kind": "msb",
+      "dir": 1,
+      "subject": "Meldung: AUDCAD",
+      "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93422\nStopp Loss: 0.93308\nTake Profit: 0.93593"
+     },
+     "orderblock": "bullischer UND bärischer HTF Orderblock wurden berührt!",
+     "closed": {
+      "time": "2026-12-31T15:00:25+00:00",
+      "reason": "neuer Market Structure Shift"
+     }
+    }
+   ]
+  },
+  "GBPJPY": {
+   "setup": {
+    "active": true,
+    "dir": 1,
+    "setup_type": null,
+    "start_time": "2026-12-31T10:00:08+00:00",
+    "start_kind": "sweep",
+    "sweep": {
+     "time": "2026-12-31T10:00:08+00:00",
+     "dir": 1,
+     "tf": "H12",
+     "level_name": "Fractal Lows",
+     "sweep_type": "bullischer Extrem LQ Sweep",
+     "trend": "Pro-KMs",
+     "extra": "Sweep findet im bullischen Orderblock statt!",
+     "wait_for": "H4",
+     "generic": false,
+     "text": "GBPJPY\nGBPJPY: Bullischer H12 LQ Sweep unterhalb des Fractal Lows\nTrend: Pro-KMs\nArt des Sweeps: bullischer Extrem LQ Sweep\nZusatz: Sweep findet im bullischen Orderblock statt!\nwarte auf H4 MSB"
+    },
+    "msb": null,
+    "entry_alert": null,
+    "levels": null,
+    "trend": "Pro-KMs",
+    "sweep_type": "bullischer Extrem LQ Sweep",
+    "invalidated": null,
+    "last_event": {
+     "time": "2026-12-31T10:00:08+00:00",
+     "kind": "sweep",
+     "dir": 1,
+     "subject": "Meldung: GBPJPY",
+     "text": "GBPJPY\nGBPJPY: Bullischer H12 LQ Sweep unterhalb des Fractal Lows\nTrend: Pro-KMs\nArt des Sweeps: bullischer Extrem LQ Sweep\nZusatz: Sweep findet im bullischen Orderblock statt!\nwarte auf H4 MSB"
+    }
+   },
+   "history": [
+    {
+     "time": "2026-12-31T10:00:08+00:00",
+     "kind": "sweep",
+     "dir": 1,
+     "subject": "Meldung: GBPJPY",
+     "text": "GBPJPY\nGBPJPY: Bullischer H12 LQ Sweep unterhalb des Fractal Lows\nTrend: Pro-KMs\nArt des Sweeps: bullischer Extrem LQ Sweep\nZusatz: Sweep findet im bullischen Orderblock statt!\nwarte auf H4 MSB",
+     "action": "setup"
+    }
+   ]
+  }
+ },
+ "seen": [
+  "92de9991631ffbb399bbfa0b5e5a111800b06cdc",
+  "45f8dbdacbd4b104b44c48636d980816a9a8258f",
+  "be99802acfb03a224c7d0e2067484f02fc36d085",
+  "8cdcdf313073be3b3a95e6be292498b8c2457a82",
+  "4a9e6f16001701b048c5b6b45aa262ff142deb7a",
+  "02fbc2d327c553a21656ee9582cdca273f7724d5",
+  "5eaa9ef50ce5967e9e4dd8f2dfc3d2c4dc3cdf73",
+  "0b4cc56a942e44a15ed17e53bd8936b4aab16bbc",
+  "deec3e19937238754730232fd00ff19d92e8c2dd",
+  "2332657ac0aae67aab5444542041698969b9774b",
+  "f9c3ba3626c1a3679d1339d02cf9392742acfa5d",
+  "121686ffada9e7f7ac42ac3bc7fb55a8016194a8",
+  "1e6a760ed78ae21fdfe4de9b5212dc31d192744e",
+  "e0f4dfb96028ba0f317914a874d45178175ed8a7",
+  "23036f10c5b3ade180af13d8fc582e2c229d9014",
+  "059e1546134791287adfc597220771c504bce540",
+  "37794b3545aff66fa7de6016769b6acf7c203f52",
+  "54d015b703261fcc0b52dc7749081dad1e935d4a",
+  "d63a37d958e89c1caade30e4ffa5c8c76dcc9608",
+  "2aa934bcd41855cfb34e79c20f107c754a08a311",
+  "dd4fd8a9c003aabc64716f8f6035c8fdbb83f34f",
+  "0c662cbdfddb6dc38de0209d766a633a54dd62e1",
+  "4c1012aea5736ba6afeadefcc1fecb988192ec3d",
+  "70f78f616ba8e9e6a5ebdabfb69a5f0e4ac82941",
+  "7ad783fe3ff9d9de4ca89fc55143d85145c980d7",
+  "f776ba5d9fdab85937991e65816a9ce48dab0e87",
+  "86f273a609fa527763922d9a98873d3244689aee",
+  "865af30c4b53620400c2878cfbdf2c267b67eaad",
+  "b09b19bfe841163e590e1931923e51f3990bc268",
+  "8320c455d488e953f1dd9aecbf2b32218ebbdcf4",
+  "96a24c9e3653298deb07536a6d40370fd6bcdae3",
+  "2048938631972b2d9763cf950f6a196c6995423b",
+  "e435ad0b6ce857cef4fc7521996d75e754c5c265",
+  "ba6e50b3db4c44f396dd3bbb27c8ffb92dc3abe5",
+  "4989eca444fdb247f82ca5a42ca906dbd4c63189",
+  "0c3424b22c2fe8874e78810983bf2cf3f1b9c868",
+  "b188134ab09a9372a9bf423747551971e3967d92",
+  "91a01eddd5fe2b5065821e935505982e1b55d614",
+  "879677f49afe217db0352591563d39a45b09b005",
+  "70e7ec0ebdbe3efe699e40cef77c61646cf457c4",
+  "626623749ae9d506dbbbc8132dd92cd7d3793975",
+  "aaa617eb30c24c701739913ec143314edb8f2189",
+  "c46796a52e4f3a062cacca15825a2f7505dacc04",
+  "3f7b6c292add399f586874e8130b4f873a7878e1",
+  "4862f2eeb4d66873dbdc366720233f2f2b45b002",
+  "21bfdfa0e16361ed99d4166cd9e24ac53bb9f317",
+  "99257cee5b1b3af50418639b32b08a3a7e55ab6d",
+  "51dda3e7c56c32134d218f0ea617c0babb4fda6e",
+  "3c3b4760abebe6d22e11d904db924a26087ad245",
+  "47da0751d3327c46387a8f5a1e1eb4e033958849",
+  "f7fcce9fb42f72d7bf32eb88abd575183b2ac3d5",
+  "7cfad6f0eea4891b86007c9a06d83fbff3852991",
+  "b0d51cf403b3a4f23fe2bd7fe3173a31c682b835",
+  "33b6c2aa8001cbea5bce24bb36fd4ccc047ec7ea",
+  "94d9a6fe733014b240f20e44711d5a705e97437d",
+  "ba1f73c56a95baf4b6070ebb16689967702fdf78",
+  "6c7fd4dde3d089f4c28ad662110ef36c9d9c2db9",
+  "3c2794f400a2422a65aaea2b6110d52ebaa76bf1",
+  "7bae5b5af78fc7cc9af3c254396ba79e4b8597cd",
+  "62dabefba10de2389bac14f31deab06ab70fb5a8",
+  "20bc6faf1886a87daf745a268fd46836be3856a4",
+  "016a1dff3ce3d6683812e9164bcd6022a33cac5a",
+  "143e9d389370343b1aa3aca11dfa2ba9538df756",
+  "6d2cc2b6731d4ef87d9bbaa6afd0ee59c53f98c6",
+  "d26cf19a6db2e0e216b68222e6770347c65f61f7",
+  "e5828fde077a846d567ae902ac2beb0316e93f32",
+  "83616fd2f0768c5998ec1faebbfc7e5f8490b1c2",
+  "1fd78fee793eba6f0467eff5d1d4b1c3ecfa913a",
+  "30267d58a4804beafb971b137085805f9a6f1d47",
+  "01c4c7b9ba3d07ff359d5121a7d4cff96d95de8f",
+  "0a4bce5bca7835df98daf97a85dc115408606bce",
+  "c3b8325ed1eaa9315698562b2bf36038b9ee32f9",
+  "8a6e4ff3887542d10ba8fcb9e3e88b58d15c4f99",
+  "f1f759c37a729149010befb3118fa0319d1c8299",
+  "bdf891cad893d979f7ba459c5e2a2cf0154d38f2",
+  "d5cf75ba337bbe2854c57d11b08661b3b407a375",
+  "c37e34a45fc664bda28ae7a70ef71aec0b24d64f",
+  "2a4ead5393ae5655c9e2eb77b21f90e52f5fa271",
+  "19e664208ee035ebbb80ca22f224ac111706163e",
+  "b6207b80dfe30b570c8803d28be7690811ec8c2e",
+  "bfda1d5a75d504310129df5aeeebdabe44a4dd25",
+  "93227d18880f32e66b9358475ca2e85a341bed11",
+  "373c38cd224672c6b38ceb9e0ed75537a0bfff68",
+  "68b6e37fb32e6c5f6280ed0c728c838e26afa11a",
+  "8589f6ad90f463866ec924220f16a7e0e7ff8469",
+  "674891afabe32c7734a75b1c141636a4c92ffe14",
+  "7499e2fc5530de7b574dbc6336ca3e4bd65472d4",
+  "863dae9b40aad68be38314ab945f3b7e42e71fe7",
+  "8c8205c3af9e849c91e33b6666d9df6ecdb8645f",
+  "80fe73d455e255eb37dd1d3717a95fd0606e9a0e",
+  "dcade7cb292a82e4f322246bb6c139527b8bb3d6",
+  "2d31af277cf03c8be8189cbf8e2af464c84edcea",
+  "063efd4271a124de9a67f9196819556f52f2bbc8",
+  "7f3aa6031333577f8ad2c4f754f7be49e979c028",
+  "ce954900c8704ef205eddf48e25a2be2ad1d9f0f",
+  "10a77f2e984a015c94b441038b8ba0d507a3a8f8",
+  "997e1381bebbfc340cb13a97a3de166fdf51b75f",
+  "efaa309134d403f2c2844a475064c3d3d65d3c3b",
+  "0eb6397a1d49b61e8ebd3f3442edd1aaa39bf2d3",
+  "6416810cbf3d8dfec3eca7486847dca1684c8b72",
+  "3b60ee380ead0f649ae99a6af5978665e63451a4",
+  "a4b7400306d3981e3de1e80e7561e60311fdb539",
+  "2884938324c610464c4c8352ef60c54a7af7206c",
+  "b5c837351dfce6d9b1274cba24fcd822f68bfa11"
+ ],
+ "unmapped": [],
+ "updated_at": "2027-01-01T20:31:58+00:00"
+}

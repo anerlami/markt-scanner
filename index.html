@@ -87,7 +87,7 @@ var TECHNO = "'Bahnschrift', 'Eurostile', 'Trebuchet MS', ui-monospace, SFMono-R
 var DATA = null, sel = null, filter = "ALLE";
 var fb = "idle", fbTimer = null, loading = false;
 // Nach dem Cloudflare-Deploy hier die Worker-Basisadresse eintragen, z. B. https://markt-scanner-live.<konto>.workers.dev
-const WORKER_URL = "";
+const WORKER_URL = "https://markt-scanner-live.anerlami.workers.dev/recompute";
 var recalc = "idle", recalcMsg = "", recalcTimer = null, recalcActive = false;
 
 function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }

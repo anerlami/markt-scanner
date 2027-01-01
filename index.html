@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark only">
+<meta name="theme-color" content="#04070c">
+<meta name="description" content="Markt-Scanner Engine Eyes 01 – Score, Signale und H12/H1-Setups">
+<title>Markt-Scanner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Scanner">
+<style>
+html, body { margin: 0; padding: 0; color-scheme: dark; background-color: #04070c; color: #e6f0fc; }
+body { -webkit-text-size-adjust: 100%; }
+.scn-root, .scn-root * { box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.scn-root { background: #04070c; color: #e6f0fc; color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; padding: 10px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); width: 100%; max-width: 100%; overflow-x: clip; overflow-wrap: anywhere; min-height: 100vh; }
+.scn-root svg { max-width: 100%; }
+.scn-root button { touch-action: pan-x pan-y; -webkit-tap-highlight-color: rgba(59,158,255,0.15); }
+.scn-root button:focus-visible { outline: 2px solid #8CC8FF; outline-offset: 1px; }
+.scn-panel { position: relative; background: #0a1220; color: #e6f0ff; color-scheme: dark; border: 1px solid #1E4E80; outline: 1px solid rgba(59,158,255,0.08); border-radius: 2px; padding: 14px; min-width: 0; max-width: 100%; }
+.scn-panel::before, .scn-panel::after { content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none; border: 0 solid #3B9EFF; }
+.scn-panel::before { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+.scn-panel::after { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+.scn-head { font-size: 12px; font-weight: 700; letter-spacing: 1.6px; color: #8CC8FF; text-transform: uppercase; margin: 0 0 12px 0; padding-bottom: 7px; border-bottom: 1px solid rgba(59,158,255,0.22); }
+.scn-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 1.15fr); gap: 10px; }
+.scn-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.scn-reload { flex: 1 1 200px; min-width: 0; max-width: 100%; }
+.scn-reload button { width: 100%; min-height: 44px; padding: 10px 14px; background: #3B9EFF; border: 1px solid #3B9EFF; border-radius: 5px; color: #04070c; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.scn-reload button:disabled { opacity: .7; cursor: wait; }
+.scn-progress { width: 100%; height: 5px; overflow: hidden; border-radius: 3px; background: #0a1220; border: 1px solid #1E4E80; margin-top: 7px; }
+.scn-progress > div { width: 100%; height: 100%; transform-origin: left center; background: #35dc82; transform: scaleX(0.03); }
+.scn-progress.running > div { animation: scnProg 1.2s ease-in-out infinite; transform: scaleX(0.28); }
+.scn-progress.done > div { transform: scaleX(1); }
+.scn-progress.failed > div { background: #ff526b; transform: scaleX(1); }
+.scn-msg { margin-top: 5px; font-size: 11px; color: #8CC8FF; }
+.scn-msg.done { color: #35dc82; font-weight: 700; }
+.scn-msg.failed { color: #ff526b; }
+@keyframes scnProg { 0% { transform: scaleX(0.28); } 50% { transform: scaleX(0.88); } 100% { transform: scaleX(0.28); } }
+@media (min-width: 761px) { .scn-reload { margin-left: auto; flex: 0 1 240px; } }
+@media (hover: hover) and (pointer: fine) { .scn-row:hover { outline: 1px solid #3B9EFF; } }
+@media (max-width: 1100px) and (min-width: 761px) {
+ .scn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .scn-grid > :nth-child(3) { grid-column: 1 / -1; }
+}
+.scn-mobile-spark { display: none; }
+@media (max-width: 760px) {
+ .scn-root { padding: 6px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+ .scn-panel { padding: 11px; }
+ .scn-header { padding: 0; }
+ .scn-grid { grid-template-columns: minmax(0, 1fr); }
+ .scn-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+ .scn-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+ .scn-table, .scn-table tbody { display: block; width: 100%; }
+ .scn-table thead { display: none; }
+ .scn-table tbody tr { display: grid; grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 38px; align-items: center; padding: 7px 0; min-height: 44px; margin-bottom: 5px; }
+ .scn-table tbody td { text-align: left !important; min-width: 0; }
+ .scn-table tbody td:nth-child(1) { grid-column: 1; grid-row: 1 / 3; }
+ .scn-table tbody td:nth-child(2) { grid-column: 2; grid-row: 1; }
+ .scn-table tbody td:nth-child(2) > div:last-child { display: none; }
+ .scn-table tbody td:nth-child(3) { grid-column: 3; grid-row: 1; text-align: right !important; }
+ .scn-table tbody td:nth-child(4) { grid-column: 4; grid-row: 1; text-align: right !important; }
+ .scn-table tbody td:nth-child(5) { grid-column: 2; grid-row: 2; text-align: left !important; }
+ .scn-table tbody td:nth-child(6) { grid-column: 3 / 5; grid-row: 2; text-align: right !important; white-space: normal !important; }
+ .scn-mobile-spark { display: block; }
+}
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+ .scn-root, .scn-root *, .scn-root *::before, .scn-root *::after { transition: none !important; filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .scn-progress.running > div { animation: none; transform: scaleX(0.4); } }
+.scn-loading { padding: 40px 10px; text-align: center; color: #8CC8FF; font-family: ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<div id="app" class="scn-root"><div class="scn-loading">Scanner wird geladen…</div></div>
+<script>
+(function () {
+"use strict";
+var C = { bg:"#04070c", panel:"#070d16", panel2:"#0a1220", line:"#1E4E80", lineSoft:"rgba(59,158,255,0.18)", amber:"#3B9EFF", amberDim:"#2874b8", light:"#8CC8FF", text:"#e6f0ff", muted:"#829bb7", green:"#35dc82", red:"#ff526b", gray:"#8b95a3" };
+var MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
+var TECHNO = "'Bahnschrift', 'Eurostile', 'Trebuchet MS', ui-monospace, SFMono-Regular, monospace";
+var DATA = null, sel = null, filter = "ALLE";
+var fb = "idle", fbTimer = null, loading = false;
+
+function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+function sigColor(s) { return s === "LONG-BEREIT" ? C.green : s === "SHORT-BEREIT" ? C.red : s === "BLOCKIERT" ? C.gray : C.light; }
+function dc(d) { return d > 0 ? C.green : d < 0 ? C.red : C.light; }
+function arrow(d) { return d > 0 ? "▲" : d < 0 ? "▼" : "◆"; }
+function tint(c, a) { return c + (a || "1c"); }
+function sigIcon(s) { return s === "LONG-BEREIT" ? "▲" : s === "SHORT-BEREIT" ? "▼" : s === "BLOCKIERT" ? "×" : "◆"; }
+function h12Icon(s) { if (s.indexOf("MSB BEST") === 0) return "◎"; if (s.indexOf("ENTRY") === 0) return "✓"; if (s.indexOf("SWEEP") === 0) return "…"; if (s.indexOf("UNG") === 0) return "✕"; if (s.indexOf("ABGESCHL") === 0) return "✓"; return "○"; }
+function sign(v) { return v > 0 ? 1 : v < 0 ? -1 : 0; }
+function priceFmt(v, kind) { var n = kind === "forex" ? (v < 10 ? 5 : 3) : 2; return v.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n }); }
+function de(x, n) { if (x === null || x === undefined) return "–"; return Number(x).toFixed(n === undefined ? 1 : n).replace(".", ","); }
+function h12Color(s) { if (s.indexOf("MSB BEST") === 0 || s.indexOf("ENTRY") === 0) return C.amber; if (s.indexOf("SWEEP") === 0) return C.light; return C.gray; }
+function h12Short(s) { if (s.indexOf("MSB BEST") === 0) return "MSB · LIMIT"; if (s.indexOf("ENTRY") === 0) return "ENTRY ERREICHT"; if (s.indexOf("SWEEP") === 0) return "SWEEP · WARTE MSB"; if (s.indexOf("UNG") === 0) return "UNGÜLTIG"; if (s.indexOf("ABGESCHL") === 0) return "ABGESCHLOSSEN"; return "KEIN SETUP"; }
+function h12Active(s) { return s.indexOf("SWEEP") === 0 || s.indexOf("MSB") === 0 || s.indexOf("ENTRY") === 0; }
+function h12Dir(d) { return d === 1 ? "bullisch (Long)" : d === -1 ? "bärisch (Short)" : "–"; }
+function dirText(d) { return d === 1 ? "▲ LONG-TENDENZ" : d === -1 ? "▼ SHORT-TENDENZ" : "◆ NEUTRAL"; }
+function f2(x) { return Number(x).toFixed(2); }
+
+function badge(label, color, icon) { return '<span style="display:inline-block;font-family:' + MONO + ';font-size:9px;font-weight:700;letter-spacing:.3px;line-height:1.5;color:' + color + ';background:' + tint(color, "20") + ';border:1px solid ' + tint(color, "a0") + ';border-radius:3px;padding:1px 5px;max-width:100%">' + (icon ? esc(icon) + " " : "") + esc(label) + '</span>'; }
+function sigBadge(s) { return badge(s, sigColor(s), sigIcon(s)); }
+function hBadge(h) { var c = h12Color(h.state); return badge(h12Short(h.state), c === C.amber && h.dir !== 0 ? dc(h.dir) : c, h12Icon(h.state)); }
+function dirBadge(d, prefix) { if (d === 0) return ""; return badge((prefix ? prefix + " " : "") + (d > 0 ? "LONG" : "SHORT"), dc(d), arrow(d)); }
+
+function h12Steps(h, detail) {
+  if (!h.steps || !h.steps.length) return "";
+  var out = '<div class="scn-steps" role="list" aria-label="H12/H1-Schritte" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;margin-bottom:' + (detail ? 8 : 0) + 'px;width:100%;min-width:0">';
+  h.steps.forEach(function (st) {
+    var done = st.status === "done", failed = st.status === "failed";
+    var color = done ? "#35dc82" : failed ? "#ff526b" : "#8b95a3";
+    var bg = done ? "#082019" : failed ? "#281019" : "#070d16";
+    var border = done ? "#176644" : failed ? "#813044" : "#263343";
+    var waitingLimit = st.key === "entry" && st.status === "pending" && st.detail === "Limit gesetzt";
+    out += '<div role="listitem" title="' + esc(st.key === "invalid" ? st.detail : st.label + ": " + st.detail) + '" style="display:inline-flex;flex-direction:column;align-items:flex-start;max-width:100%;min-width:0;padding:' + (detail ? "4px 7px" : "3px 6px") + ';border-radius:3px;border:1px solid ' + border + ';background:' + bg + ';color:' + color + ';font-family:' + MONO + ';font-size:' + (detail ? 11 : 10) + 'px;font-weight:600;line-height:1.3;white-space:normal;overflow-wrap:anywhere">' +
+      '<span style="display:inline-flex;align-items:center;gap:4px;color:' + color + '"><span aria-hidden="true" style="font-weight:800">' + (done ? "✓" : failed ? "✗" : "○") + '</span><span>' + esc(st.label) + (!detail && waitingLimit ? " · Limit" : "") + '</span></span>' +
+      (detail && st.key !== "invalid" ? '<span style="color:#a8b8ca;font-size:9px;font-weight:400;margin-top:2px">' + esc(st.detail) + '</span>' : "") + '</div>';
+  });
+  return out + '</div>';
+}
+
+function radial(value, max, color, size) {
+  size = size || 40;
+  var r = 15, circ = 2 * Math.PI * r, pct = Math.max(0, Math.min(1, value / max));
+  return '<svg viewBox="0 0 40 40" width="' + size + '" height="' + size + '" style="display:block;flex:0 0 auto" aria-hidden="true">' +
+    '<circle cx="20" cy="20" r="' + r + '" fill="#050b14" stroke="#143252" stroke-width="4"/>' +
+    '<circle cx="20" cy="20" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (circ * pct) + ' ' + circ + '" transform="rotate(-90 20 20)"/>' +
+    '<text x="20" y="23" text-anchor="middle" fill="' + C.text + '" font-family="' + MONO + '" font-size="10" font-weight="700">' + Math.round(pct * 100) + '</text></svg>';
+}
+function bar(value, max, color) {
+  var pct = Math.max(0, Math.min(100, (value / max) * 100));
+  return '<div style="height:4px;background:#13283f;border-radius:2px"><div style="width:' + pct + '%;height:100%;background:' + (color || C.amber) + ';border-radius:2px"></div></div>';
+}
+function spark(values, color) {
+  if (!values || values.length < 2) return "";
+  var min = Math.min.apply(null, values), max = Math.max.apply(null, values), w = 100, h = 30;
+  var pts = values.map(function (v, i) {
+    var x = 1 + (i / (values.length - 1)) * (w - 2);
+    var y = max === min ? h / 2 : h - 2 - ((v - min) / (max - min)) * (h - 4);
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+  return '<svg viewBox="0 0 100 30" width="100%" height="28" preserveAspectRatio="none" style="display:block" aria-label="H4-Verlauf der letzten ' + values.length + ' Kerzen"><polygon points="1,30 ' + pts + ' 99,30" fill="' + color + '" fill-opacity="0.12"/><polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+}
+
+function core(m) {
+  var cx = 130, cy = 122, col = sigColor(m.signal), score = Math.max(0, Math.min(100, m.score));
+  function pt(r, a) { return [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)]; }
+  function arc(r, from, to) { var a = pt(r, from), b = pt(r, to); return "M " + f2(a[0]) + " " + f2(a[1]) + " A " + r + " " + r + " 0 " + (to - from > 180 ? 1 : 0) + " 1 " + f2(b[0]) + " " + f2(b[1]); }
+  var start = 135, sweep = 270, end = start + sweep * score / 100, tip = pt(91, end);
+  var s = '<svg viewBox="0 0 260 244" width="100%" style="max-width:300px;display:block;margin:0 auto" role="img" aria-label="' + esc(m.name) + ' Score ' + Math.round(m.score) + ' von 100, ' + esc(m.signal) + '">' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="117" fill="#050c16" stroke="#1E4E80" stroke-width="1" stroke-dasharray="2 5"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="75" fill="#081422" stroke="#1E4E80" stroke-width="1"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="69" fill="none" stroke="' + col + '" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="18 5 2 5"/>' +
+    '<path d="' + arc(91, start, start + sweep) + '" fill="none" stroke="#12304f" stroke-width="12" stroke-linecap="round"/>';
+  if (score > 0 && score < 100) {
+    s += '<path d="' + arc(91, start, end) + '" fill="none" stroke="' + col + '" stroke-opacity="0.2" stroke-width="20" stroke-linecap="round"/>';
+    s += '<path d="' + arc(91, start, end) + '" fill="none" stroke="' + col + '" stroke-width="12" stroke-linecap="round"/>';
+  }
+  for (var i = 0; i < 51; i++) {
+    var a = start + sweep * i / 50, major = i % 10 === 0;
+    var p1 = pt(101, a), p2 = pt(major ? 110 : i % 5 === 0 ? 107 : 104, a);
+    s += '<line x1="' + f2(p1[0]) + '" y1="' + f2(p1[1]) + '" x2="' + f2(p2[0]) + '" y2="' + f2(p2[1]) + '" stroke="' + (i * 2 <= score ? col : "#38658f") + '" stroke-width="' + (major ? 1.8 : 1) + '"/>';
+  }
+  if (score > 0 && score < 100) s += '<circle cx="' + f2(tip[0]) + '" cy="' + f2(tip[1]) + '" r="3.5" fill="' + C.bg + '" stroke="' + C.text + '" stroke-width="1.5"/>';
+  s += '<text x="' + cx + '" y="' + (cy - 34) + '" text-anchor="middle" fill="' + C.light + '" font-family="' + MONO + '" font-size="11" letter-spacing="3">' + esc(m.id) + '</text>' +
+    '<text x="' + cx + '" y="' + (cy + 19) + '" text-anchor="middle" fill="' + C.text + '" font-family="' + TECHNO + '" font-size="58" font-weight="700">' + Math.round(m.score) + '</text>' +
+    '<text x="' + cx + '" y="' + (cy + 37) + '" text-anchor="middle" fill="' + C.muted + '" font-family="' + MONO + '" font-size="10" letter-spacing="2">SCORE / 100</text>' +
+    '<rect x="' + (cx - 68) + '" y="' + (cy + 84) + '" width="136" height="25" rx="3" fill="' + tint(col, "24") + '" stroke="' + col + '" stroke-width="1"/>' +
+    '<text x="' + cx + '" y="' + (cy + 101) + '" text-anchor="middle" fill="' + col + '" font-family="' + MONO + '" font-size="12" font-weight="700" letter-spacing="0.5">' + esc(sigIcon(m.signal) + " " + m.signal) + '</text></svg>';
+  return s;
+}
+
+function priceChart(m) {
+  var c = m.chart; if (!c) return "";
+  var levels = [];
+  if (c.entry !== null && c.sl !== null && c.tp1 !== null && c.tp2 !== null && c.entry !== undefined) {
+    levels.push({ name: "ENTRY", v: c.entry, color: dc(m.h12.dir), dash: "5 3" });
+    levels.push({ name: "SL", v: c.sl, color: C.red, dash: "2 3" });
+    levels.push({ name: "TP1", v: c.tp1, color: C.green, dash: "6 3" });
+    levels.push({ name: "TP2", v: c.tp2, color: C.green, dash: "2 3" });
+  } else if (m.h12.dir !== 0 && c.msb !== null && c.msb !== undefined) {
+    levels.push({ name: "MSB", v: c.msb, color: dc(m.h12.dir), dash: "4 3" });
+  }
+  var all = m.spark.concat(c.ema50, c.up, c.lo, levels.map(function (l) { return l.v; }));
+  var min = Math.min.apply(null, all), max = Math.max.apply(null, all);
+  var pad = (max - min) * 0.06 || Math.abs(max) * 0.001 || 1;
+  min -= pad; max += pad;
+  var W = 420, H = 250, L = 4, R = 332, T = 8, B = 238;
+  function x(i) { return L + (m.spark.length < 2 ? 0 : i / (m.spark.length - 1)) * (R - L); }
+  function y(v) { return B - (v - min) / (max - min) * (B - T); }
+  function line(a) { return a.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" "); }
+  var col = dc(m.direction);
+  var area = line(c.up) + " " + c.lo.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).reverse().join(" ");
+  var labels = levels.map(function (l) { return { name: l.name, v: l.v, color: l.color, dash: l.dash, y: y(l.v), ly: y(l.v) }; }).sort(function (a, b) { return a.y - b.y; });
+  for (var i = 0; i < labels.length; i++) { var prev = i === 0 ? T : labels[i - 1].ly + 21; labels[i].ly = Math.max(labels[i].ly, prev); }
+  for (var j = labels.length - 1; j >= 0; j--) { var next = j === labels.length - 1 ? B - 5 : labels[j + 1].ly - 21; labels[j].ly = Math.min(labels[j].ly, next); }
+  var last = m.spark.length - 1;
+  var s = '<div style="margin-top:12px;border:1px solid ' + C.line + ';background:#050c16;padding:8px 6px 6px;border-radius:2px">' +
+    '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:0 3px 4px"><span style="font-size:11px;font-weight:700;color:' + C.light + ';letter-spacing:1px">H4-CHART · ' + esc(m.id) + '</span><span style="font-size:9px;color:' + C.muted + '">LETZTE ' + m.spark.length + ' KERZEN</span></div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block" role="img" aria-label="H4-Chart ' + esc(m.id) + ' mit EMA 50 und Donchian-Kanal">';
+  for (var g = 0; g < 5; g++) {
+    var v = max - (max - min) * g / 4;
+    s += '<line x1="' + L + '" x2="' + R + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#16304b" stroke-width="0.8"/>';
+    if (!labels.length) s += '<text x="' + (R + 6) + '" y="' + (y(v) + 3) + '" fill="' + C.muted + '" font-family="' + MONO + '" font-size="9">' + priceFmt(v, m.kind) + '</text>';
+  }
+  [10, 20, 30, 40, 50].forEach(function (k) { if (k < m.spark.length) s += '<line x1="' + x(k) + '" x2="' + x(k) + '" y1="' + T + '" y2="' + B + '" stroke="#10243a" stroke-width="0.8"/>'; });
+  s += '<polygon points="' + area + '" fill="' + C.amber + '" fill-opacity="0.08"/>' +
+    '<polyline points="' + line(c.up) + '" fill="none" stroke="#4384bd" stroke-width="1" stroke-dasharray="3 3"/>' +
+    '<polyline points="' + line(c.lo) + '" fill="none" stroke="#4384bd" stroke-width="1" stroke-dasharray="3 3"/>' +
+    '<polyline points="' + line(c.ema50) + '" fill="none" stroke="#c4b5fd" stroke-width="1.5"/>' +
+    '<polyline points="' + line(m.spark) + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<circle cx="' + x(last) + '" cy="' + y(m.spark[last]) + '" r="3.5" fill="' + col + '" stroke="#050c16" stroke-width="1"/>';
+  labels.forEach(function (l) {
+    s += '<line x1="' + L + '" x2="' + R + '" y1="' + l.y + '" y2="' + l.y + '" stroke="' + l.color + '" stroke-width="1.1" stroke-dasharray="' + l.dash + '"/>' +
+      '<line x1="' + R + '" x2="' + (R + 5) + '" y1="' + l.y + '" y2="' + l.ly + '" stroke="' + l.color + '" stroke-width="0.8"/>' +
+      '<text x="' + (R + 7) + '" y="' + (l.ly - 1) + '" fill="' + l.color + '" font-family="' + MONO + '" font-size="9" font-weight="700">' + l.name + '</text>' +
+      '<text x="' + (R + 7) + '" y="' + (l.ly + 9) + '" fill="' + C.text + '" font-family="' + MONO + '" font-size="8.5">' + priceFmt(l.v, m.kind) + '</text>';
+  });
+  s += '</svg><div style="display:flex;justify-content:space-between;font-size:9px;color:' + C.muted + ';padding:0 3px"><span>' + esc(c.start) + '</span><span>' + esc(c.end) + '</span></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:9px;color:' + C.muted + ';padding:6px 3px 0"><span style="color:' + col + '">━ Kurs</span><span style="color:#c4b5fd">━ EMA 50</span><span style="color:' + C.light + '">┄ Donchian 20</span>' +
+    (c.entry !== null && c.entry !== undefined ? '<span>Entry / SL / TP: H12/H1' + (h12Active(m.h12.state) ? "" : " (ungültiges bzw. beendetes Setup)") + '</span>' : c.msb !== null && c.msb !== undefined && m.h12.dir !== 0 ? '<span>MSB: H1-Strukturlevel</span>' : "") + '</div></div>';
+  return s;
+}
+
+function tile(label, value, sub, color) {
+  return '<div style="border:1px solid ' + C.lineSoft + ';background:rgba(59,158,255,0.03);padding:6px 8px;border-radius:3px;min-width:0">' +
+    '<div style="font-size:9px;letter-spacing:1.2px;color:' + C.muted + ';text-transform:uppercase">' + esc(label) + '</div>' +
+    '<div style="font-size:15px;color:' + (color || C.amber) + ';font-weight:700;white-space:normal;overflow-wrap:anywhere">' + esc(value) + '</div>' +
+    (sub ? '<div style="font-size:9px;color:' + C.muted + '">' + esc(sub) + '</div>' : "") + '</div>';
+}
+
+var ENGINE_DEFS = [
+  { key: "struktur", title: "Marktstruktur", sub: "EMA 50/200 und Hochs/Tiefs, H4 + Daily", max: 25 },
+  { key: "momentum", title: "Momentum", sub: "RSI 14 und ROC 10 in Trendrichtung", max: 20 },
+  { key: "donchian", title: "Donchian 20", sub: "Lage im 20-Kerzen-Kanal, Ausbruch", max: 15 },
+  { key: "risiko", title: "Risiko-Filter", sub: "ATR % vom Kurs relativ zum Median", max: 15 },
+  { key: "volumen", title: "Volumenfluss", sub: "H4-Volumen vs. Schnitt der letzten 20", max: 10 },
+  { key: "alarm", title: "Alarmnähe", sub: "Abstand zum nächsten Preisalarm", max: 15 }
+];
+function engineDir(e, m) {
+  if (e.key === "momentum") return m.h4.rsi >= 55 ? 1 : m.h4.rsi <= 45 ? -1 : 0;
+  if (e.key === "donchian") return m.h4.don_break !== 0 ? m.h4.don_break : m.h4.don_pos >= 65 ? 1 : m.h4.don_pos <= 35 ? -1 : 0;
+  if (e.key === "struktur") return m.direction;
+  return 0;
+}
+function btnStyle(active) {
+  return 'font-family:' + MONO + ';font-size:10px;letter-spacing:1px;text-transform:uppercase;background:' + (active ? "rgba(59,158,255,0.18)" : "transparent") + ';color:' + (active ? C.amber : C.muted) + ';border:1px solid ' + (active ? C.amber : C.lineSoft) + ';padding:4px 8px;border-radius:3px;cursor:pointer;min-height:32px;max-width:100%';
+}
+function pad2(n) { return String(n).padStart(2, "0"); }
+
+function render() {
+  var app = document.getElementById("app");
+  if (!DATA) return;
+  var markets = DATA.markets;
+  var m = markets.filter(function (x) { return x.id === sel; })[0] || markets[0];
+  sel = m.id;
+  var shown = markets.filter(function (x) { return filter === "ALLE" || (filter === "H12/H1 AKTIV" ? h12Active(x.h12.state) : x.signal === filter); });
+  var counts = { "LONG-BEREIT": 0, "SHORT-BEREIT": 0, "BEOBACHTEN": 0, "BLOCKIERT": 0 };
+  markets.forEach(function (x) { counts[x.signal] = (counts[x.signal] || 0) + 1; });
+  var y = window.scrollY;
+  var s = "";
+
+  // Kopfzeile
+  s += '<div class="scn-panel scn-header" style="margin-bottom:12px;padding:0">' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px;background:#0b1b2f;border-bottom:1px solid ' + C.line + '">' +
+    '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+    '<svg viewBox="0 0 36 36" width="34" height="34" style="flex:0 0 auto" aria-hidden="true"><path d="M18 2 L32 10 V26 L18 34 L4 26 V10 Z" fill="#071525" stroke="' + C.amber + '" stroke-width="1.5"/><circle cx="18" cy="18" r="8" fill="none" stroke="' + C.light + '" stroke-width="1"/><path d="M18 7 V29 M7 18 H29" stroke="' + C.amber + '" stroke-width="1"/><circle cx="18" cy="18" r="2.5" fill="' + C.amber + '"/></svg>' +
+    '<div style="min-width:0"><div style="font-family:' + TECHNO + ';font-size:23px;font-weight:800;letter-spacing:2.5px;color:' + C.text + ';line-height:1.1">MARKT<span style="color:' + C.amber + '">-SCANNER</span></div>' +
+    '<div style="font-size:9px;color:' + C.light + ';letter-spacing:1px;margin-top:3px">TRADINGVIEW-ALARME · ANERLAMI · H4 / DAILY / H12-H1</div></div></div>' +
+    '<div style="font-size:10px;color:' + C.muted + ';text-align:left;border-left:2px solid ' + C.amber + ';padding-left:8px"><div style="color:' + C.light + ';letter-spacing:1px">● STAND</div><div id="stand" style="color:' + C.text + ';font-size:11px;margin-top:2px">' + esc(DATA.stand) + ' Wien</div></div>' +
+    '<div class="scn-reload"><button id="reload" type="button"' + (loading ? " disabled" : "") + '>Neu laden</button>' +
+    (fb !== "idle" ? '<div class="scn-progress ' + fb + '" role="progressbar" aria-label="Laden"><div></div></div><div role="status" aria-live="polite" class="scn-msg ' + fb + '">' +
+      (fb === "running" ? "wird geladen…" : fb === "done" ? 'Fertig <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#35dc82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;width:12px;height:12px;margin-left:4px;vertical-align:-1px"><path d="M2.5 6.5 5 9l4.5-6"/></svg>' : "Laden fehlgeschlagen – nochmal versuchen") + '</div>' : "") +
+    '</div></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 14px;font-size:10px;color:' + C.muted + '"><span>AUSWAHL <b style="color:' + C.text + '">' + esc(m.id) + '</b></span>' + sigBadge(m.signal) +
+    '<span style="color:' + C.green + '">▲ ' + counts["LONG-BEREIT"] + ' LONG</span><span style="color:' + C.red + '">▼ ' + counts["SHORT-BEREIT"] + ' SHORT</span><span style="color:' + C.light + '">◆ ' + counts["BEOBACHTEN"] + ' BEOBACHTEN</span><span style="color:' + C.gray + '">× ' + counts["BLOCKIERT"] + ' BLOCKIERT</span></div></div>';
+
+  s += '<div class="scn-grid">';
+  // Linke Spalte
+  s += '<div class="scn-col"><div class="scn-panel"><div class="scn-head">01 // Scanner-Engines</div>';
+  ENGINE_DEFS.forEach(function (e, i) {
+    var directional = e.key === "struktur" || e.key === "momentum" || e.key === "donchian";
+    var d = engineDir(e, m);
+    var ec = directional ? dc(d) : C.amber;
+    var val = m.engines[e.key];
+    s += '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid ' + C.lineSoft + '">' + radial(val, e.max, ec) +
+      '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:6px;font-size:11px"><span style="color:' + C.text + ';font-weight:700;letter-spacing:.6px"><span style="color:' + C.muted + '">' + pad2(i + 1) + '</span> ' + e.title.toUpperCase() + '</span>' +
+      '<span style="color:' + ec + ';font-weight:700;white-space:nowrap">' + (d !== 0 ? arrow(d) + " " : "") + de(val) + ' <span style="color:' + C.muted + ';font-weight:400">/ ' + e.max + '</span></span></div>' +
+      '<div style="font-size:10px;color:' + C.muted + ';margin:2px 0 5px">' + e.sub + '</div>' + bar(val, e.max, ec) + '</div></div>';
+  });
+  s += '<div style="padding:6px 0 0"><div style="display:flex;justify-content:space-between;gap:6px;font-size:12px"><span style="color:' + C.text + ';letter-spacing:.8px">07 H12/H1 LIQUIDITY</span>' + hBadge(m.h12) + '</div>' +
+    '<div style="font-size:10px;color:' + C.muted + ';margin:2px 0 4px">H12-Sweep → H1-MSB → Limit 50 % MSB-Zone · eigenes Signal, ohne Punkte im Score</div>' +
+    '<div style="font-size:10px;color:' + dc(m.h12.dir) + '">' + (m.h12.dir !== 0 ? arrow(m.h12.dir) + " " + h12Dir(m.h12.dir) + " · Sweep " + esc(m.h12.sweep_time || "–") + (m.h12.kms ? " · " + esc(m.h12.kms) : "") : "kein H12-Sweep") + (m.h12.monday_block ? " · MONTAG-SPERRE" : "") + '</div>' +
+    h12Steps(m.h12) + '</div></div>';
+
+  s += '<div class="scn-panel"><div class="scn-head">02 // Alarm-Märkte</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:3px 10px;font-size:10px;line-height:1.4;margin:0 0 8px;color:#a8b8ca"><span style="width:100%">Schritte des letzten H12/H1-Setups (unabhängig von der Trendrichtung):</span><span><span style="color:#35dc82;font-weight:800">✓</span> erledigt</span><span><span style="color:#8b95a3">○</span> offen / entfallen</span><span><span style="color:#ff526b;font-weight:800">✗</span> hier ungültig</span></div>';
+  markets.forEach(function (x) {
+    var active = x.id === m.id;
+    var edge = x.signal === "BLOCKIERT" ? C.gray : dc(x.direction);
+    s += '<button type="button" class="scn-row" data-sel="' + esc(x.id) + '" aria-pressed="' + active + '" style="display:block;width:100%;text-align:left;cursor:pointer;background:' + (active ? "rgba(59,158,255,0.16)" : tint(edge, "0c")) + ';border:1px solid ' + (active ? C.amber : C.lineSoft) + ';border-left:3px solid ' + edge + ';border-radius:3px;padding:8px;margin-bottom:6px;color:' + C.text + ';font-family:' + MONO + '">' +
+      '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,0.8fr) 34px;gap:8px;align-items:center"><div style="min-width:0"><div style="font-size:13px;font-weight:700;color:' + C.text + '"><span style="font-size:10px;color:' + C.muted + '">' + pad2(x.rank) + ' </span>' + esc(x.id) + ' <span style="color:' + dc(x.direction) + '">' + arrow(x.direction) + '</span></div><div style="font-size:11px;color:' + C.muted + ';margin-top:2px">' + esc(x.price) + '</div></div>' +
+      spark(x.spark, dc(x.direction)) + '<div style="text-align:right;font-family:' + TECHNO + ';font-size:21px;font-weight:700;color:' + sigColor(x.signal) + '">' + Math.round(x.score) + '</div></div>' +
+      '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">' + sigBadge(x.signal) + '<span style="font-size:9px;color:' + C.muted + ';margin-left:2px">H12/H1</span>' + hBadge(x.h12) + dirBadge(x.h12.dir) + '</div>' +
+      h12Steps(x.h12) + '<div style="margin-top:6px">' + bar(x.score, 100, edge) + '</div></button>';
+  });
+  s += '</div></div>';
+
+  // Mitte
+  var h4d = m.h4.rsi >= 55 ? 1 : m.h4.rsi <= 45 ? -1 : 0;
+  var dcd = m.h4.don_break !== 0 ? m.h4.don_break : m.h4.don_pos >= 65 ? 1 : m.h4.don_pos <= 35 ? -1 : 0;
+  s += '<div class="scn-col"><div class="scn-panel"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><div class="scn-head">03 // Scan-Kern</div><div style="font-size:10px;color:' + C.muted + '">' + esc(m.tv) + ' · ' + esc(m.proxy) + '</div></div>' +
+    '<div style="text-align:center;margin-bottom:4px"><span style="font-family:' + TECHNO + ';font-size:22px;color:' + C.text + ';font-weight:700">' + esc(m.name) + '</span><span style="font-size:13px;color:' + C.light + '"> · ' + esc(m.price) + '</span><span style="display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:' + dc(m.direction) + '">' + dirText(m.direction) + '</span></div>' +
+    core(m) +
+    '<div class="scn-tiles" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">' +
+    tile("Momentum RSI H4", (h4d > 0 ? "▲ " : h4d < 0 ? "▼ " : "") + de(m.h4.rsi), "Daily " + de(m.d1.rsi), dc(h4d)) +
+    tile("ROC 10 H4", (m.h4.roc10 !== 0 ? arrow(sign(m.h4.roc10)) + " " : "") + de(m.h4.roc10) + " %", "Daily " + de(m.d1.roc10) + " %", dc(sign(m.h4.roc10))) +
+    tile("ATR H4", de(m.h4.atr_pct, 2) + " %", m.atr_ratio === null ? "" : de(m.atr_ratio, 2) + "× Median") +
+    tile("Donchian 20 H4", de(m.h4.don_pos, 0) + " %", m.h4.don_break === 1 ? "▲ Ausbruch oben" : m.h4.don_break === -1 ? "▼ Ausbruch unten" : "im Kanal", dc(dcd)) +
+    tile("Volumen H4", m.vol_ratio === null ? "k. A." : de(m.vol_ratio, 2) + "×", m.vol_ratio === null ? "keine Volumendaten" : "vs. Ø 20") +
+    tile("Datenfrische", String(m.freshness).toUpperCase(), de(m.age_h, 0) + " h seit letzter H4", m.freshness === "veraltet" ? C.gray : C.amber) +
+    '</div>';
+  if (m.alert) {
+    s += '<div style="margin-top:8px;font-size:11px;color:' + C.muted + ';border-top:1px dashed ' + C.lineSoft + ';padding-top:6px">PREISALARM <span style="color:' + C.amber + '">' + esc(m.alert.label) + '</span> · ' + esc(m.alert.status) + ' · Abstand ' + de(Math.abs(m.alert.dist_pct), 2) + ' % / ' + de(m.alert.dist_atr) + ' ATR' + (m.alert.ref_note ? " (gemessen am " + esc(m.alert.ref_note) + ")" : "") + '</div>';
+  }
+  s += '<div class="scn-mini" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:12px;padding:9px 4px;border:1px solid ' + C.lineSoft + ';background:#060e19">';
+  ENGINE_DEFS.forEach(function (e) {
+    var d = engineDir(e, m);
+    var lab = e.key === "struktur" ? "STRUKTUR" : e.key === "risiko" ? "RISIKO" : e.key === "volumen" ? "VOLUMEN" : e.key === "alarm" ? "ALARM" : e.title.toUpperCase();
+    s += '<div style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center">' + radial(m.engines[e.key], e.max, d !== 0 ? dc(d) : C.amber, 36) + '<span style="font-size:8.5px;color:' + C.muted + ';overflow-wrap:normal">' + lab + '</span></div>';
+  });
+  s += '</div>' + priceChart(m);
+  var h = m.h12;
+  s += '<div style="margin-top:10px;border:1px solid ' + (h.dir !== 0 ? tint(dc(h.dir), "88") : C.line) + ';border-left:3px solid ' + dc(h.dir) + ';border-radius:3px;padding:10px;background:rgba(59,158,255,0.03)">' +
+    '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span style="font-size:11px;letter-spacing:1.4px;color:' + C.amber + '">H12/H1 LIQUIDITY</span><span style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">' + dirBadge(h.dir) + hBadge(h) + '</span></div>' + h12Steps(h, true);
+  if (h.dir !== 0) {
+    s += '<div class="scn-tiles" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">' +
+      tile("Sweep", arrow(h.dir) + " " + h12Dir(h.dir), (h.sweep_time || "") + " · " + (h.sweep_level_name || ""), dc(h.dir)) +
+      tile("Gesweeptes Level", h.sweep_level || "–", "Extrem " + (h.sweep_extreme || "–")) +
+      tile("H1-MSB", arrow(h.dir) + " " + (h.msb_time || "offen"), "Level " + (h.msb_level || "–"), dc(h.dir)) +
+      tile("Entry 50 %", h.entry || "–", h.zone_lo ? "Zone " + h.zone_lo + " – " + h.zone_hi : "nach MSB", dc(h.dir)) +
+      tile("Stop-Loss", h.sl || "–", "Sweep-Extrem", C.red) +
+      tile("TP1 / TP2", h.tp1 || "–", "2R " + (h.tp2 || "–"), C.green) +
+      tile("Abstand zum Entry", h.dist_entry_pct === null || h.dist_entry_pct === undefined ? "–" : de(h.dist_entry_pct, 2) + " %", "Kurs " + m.price) +
+      tile("KMS H12", h.kms || "–", h.age_h12 === null || h.age_h12 === undefined ? "" : "Sweep vor " + h.age_h12 + " H12-Kerzen") +
+      tile("Montag-Sperre", h.monday_block ? "AKTIV" : "nein", h.monday_entry ? "Entry an einem Montag" : "Montags keine Trades", h.monday_block ? C.red : C.amber) + '</div>';
+  } else {
+    s += '<div style="font-size:11px;color:' + C.muted + '">Kein H12-Sweep in den verfügbaren Daten.</div>';
+  }
+  if (h.notes && h.notes.length) s += '<div style="margin-top:6px;font-size:10px;color:' + C.muted + '">' + esc(h.notes.join(" · ")) + (h.tp1_hit ? " · TP1 erreicht " + esc(h.tp1_hit) : "") + '</div>';
+  s += '</div></div>';
+
+  // Ranking
+  s += '<div class="scn-panel"><div class="scn-head">04 // Markt-Ranking</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">';
+  ["ALLE", "LONG-BEREIT", "SHORT-BEREIT", "BEOBACHTEN", "BLOCKIERT", "H12/H1 AKTIV"].forEach(function (f) {
+    var st = btnStyle(filter === f);
+    if (f === "LONG-BEREIT" || f === "SHORT-BEREIT" || f === "BLOCKIERT") {
+      var fc = sigColor(f);
+      st += ';color:' + fc + ';border-color:' + (filter === f ? fc : C.line) + ';background:' + (filter === f ? tint(fc, "2e") : "transparent");
+    }
+    s += '<button type="button" data-filter="' + f + '" style="' + st + ';letter-spacing:.3px">' + (f === "LONG-BEREIT" || f === "SHORT-BEREIT" || f === "BLOCKIERT" ? sigIcon(f) + " " : "") + f + '</button>';
+  });
+  s += '</div><div style="width:100%;max-width:100%"><table class="scn-table" style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="color:' + C.muted + ';text-align:left;letter-spacing:1px">' +
+    '<th style="padding:4px;font-weight:400">#</th><th style="padding:4px;font-weight:400">MARKT</th><th style="padding:4px;font-weight:400;text-align:right">KURS</th><th style="padding:4px;font-weight:400;text-align:right">SCORE</th><th style="padding:4px;font-weight:400;text-align:right">SIGNAL</th><th style="padding:4px;font-weight:400;text-align:right">H12/H1</th></tr></thead><tbody>';
+  shown.forEach(function (x) {
+    var edge = x.signal === "BLOCKIERT" ? C.gray : dc(x.direction);
+    s += '<tr class="scn-row" data-sel="' + esc(x.id) + '" style="cursor:pointer;border-top:1px solid ' + C.lineSoft + ';border-left:3px solid ' + edge + ';background:' + (x.id === m.id ? "rgba(59,158,255,0.16)" : tint(edge, "0c")) + '">' +
+      '<td style="padding:5px 4px;color:' + C.muted + '">' + x.rank + '</td>' +
+      '<td style="padding:5px 4px;font-weight:700"><div style="color:' + C.text + '">' + esc(x.id) + ' <span style="color:' + dc(x.direction) + ';font-size:9px">' + arrow(x.direction) + '</span></div><div style="width:100%;min-width:48px;max-width:90px;margin-top:2px">' + spark(x.spark, dc(x.direction)) + '</div></td>' +
+      '<td style="padding:5px 4px;text-align:right;color:' + C.muted + '"><div>' + esc(x.price) + '</div><div class="scn-mobile-spark" style="margin:2px 0 0 auto;width:100%;max-width:110px">' + spark(x.spark, dc(x.direction)) + '</div></td>' +
+      '<td style="padding:5px 4px;text-align:right;color:' + C.amber + '">' + Math.round(x.score) + '</td>' +
+      '<td style="padding:5px 4px;text-align:right;color:' + sigColor(x.signal) + ';font-weight:700">' + sigBadge(x.signal) + '</td>' +
+      '<td style="padding:5px 4px;text-align:right">' + hBadge(x.h12) + ' ' + dirBadge(x.h12.dir) + '</td></tr>';
+  });
+  s += '</tbody></table></div></div></div>';
+
+  // Rechte Spalte: Protokoll
+  s += '<div class="scn-col"><div class="scn-panel"><div class="scn-head">05 // Entscheidungsprotokoll · ' + esc(m.id) + '</div>';
+  (m.trace || []).forEach(function (t, i) {
+    var result = t.indexOf("Ergebnis:") === 0, d = 0;
+    if (result) d = m.signal === "LONG-BEREIT" ? 1 : m.signal === "SHORT-BEREIT" ? -1 : 0;
+    else if (/^(H4|Daily)-Trend/.test(t)) d = /^(H4|Daily)-Trend aufwärts/.test(t) ? 1 : /^(H4|Daily)-Trend abwärts/.test(t) ? -1 : 0;
+    else if (t.indexOf("Struktur ") === 0) d = t.indexOf("höhere Hochs und höhere Tiefs") >= 0 && t.indexOf("tiefere") < 0 ? 1 : t.indexOf("tiefere Hochs und tiefere Tiefs") >= 0 && t.indexOf("höhere") < 0 ? -1 : 0;
+    else if (t.indexOf("Momentum:") === 0) d = h4d;
+    else if (t.indexOf("Donchian") === 0) d = dcd;
+    else if (/^(H12\/H1|H1-MSB|MSB-Zone|Noch kein H1-MSB|Abstand aktueller Kurs)/.test(t)) d = h.dir;
+    else if (t.indexOf("Letzter TradingView-Alarm") === 0) d = /bullisch|„buy“/i.test(t) && !/bärisch|„sell“/i.test(t) ? 1 : /bärisch|„sell“/i.test(t) && !/bullisch|„buy“/i.test(t) ? -1 : 0;
+    var tc = d !== 0 ? dc(d) : C.amberDim;
+    s += '<div style="border:1px solid ' + (result ? tc : C.lineSoft) + ';border-left:3px solid ' + tc + ';background:' + tint(tc, result ? "20" : "0d") + ';padding:7px 9px;margin-bottom:6px;border-radius:2px">' +
+      '<div style="display:flex;justify-content:space-between;gap:6px;font-size:9px;color:' + C.muted + ';letter-spacing:1px;margin-bottom:2px"><span>SCHRITT ' + pad2(i + 1) + '</span>' + (d !== 0 ? '<span style="color:' + tc + ';font-weight:700">' + arrow(d) + ' ' + (d > 0 ? "LONG" : "SHORT") + '</span>' : '<span>◆ NEUTRAL</span>') + '</div>' +
+      '<div style="font-size:11px;color:' + (result ? tc : C.text) + ';line-height:1.5">' + esc(t) + '</div></div>';
+  });
+  s += '</div></div></div>';
+
+  // H12/H1 Setups
+  var act = markets.filter(function (x) { return h12Active(x.h12.state); });
+  s += '<div class="scn-panel" style="margin-top:10px"><div class="scn-head">06 // H12/H1-Setups</div>';
+  if (act.length) {
+    s += '<div class="scn-tiers" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">';
+    act.forEach(function (x) {
+      s += '<button type="button" data-sel="' + esc(x.id) + '" style="width:100%;min-width:0;text-align:left;cursor:pointer;font-family:' + MONO + ';color:' + C.text + ';border:1px solid ' + (x.id === m.id ? C.amber : C.line) + ';border-left:3px solid ' + dc(x.h12.dir) + ';background:' + (x.id === m.id ? "rgba(59,158,255,0.16)" : tint(dc(x.h12.dir), "10")) + ';border-radius:3px;padding:10px">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;align-items:center;font-size:13px"><span style="font-weight:700">' + esc(x.id) + '</span>' + hBadge(x.h12) + '</div>' +
+        '<div style="font-size:10px;color:' + C.muted + ';margin-top:4px;line-height:1.5"><span style="color:' + dc(x.h12.dir) + ';font-weight:700">' + arrow(x.h12.dir) + ' ' + h12Dir(x.h12.dir) + '</span> · Sweep ' + esc(x.h12.sweep_time) + ' · ' + esc(x.h12.sweep_level_name) + ' ' + esc(x.h12.sweep_level) + '<br>' +
+        (x.h12.entry ? "Entry " + esc(x.h12.entry) + " · SL " + esc(x.h12.sl) + " · TP1 " + esc(x.h12.tp1) + " · TP2 " + esc(x.h12.tp2) : "H1-MSB-Level " + esc(x.h12.msb_level || "–") + " · Extrem " + esc(x.h12.sweep_extreme || "–")) +
+        (x.h12.kms ? " · " + esc(x.h12.kms) : "") + (x.h12.monday_block ? " · MONTAG-SPERRE" : "") + '</div>' + h12Steps(x.h12) + '</button>';
+    });
+    s += '</div>';
+  } else {
+    s += '<div style="font-size:11px;color:' + C.muted + '">Derzeit kein aktives H12/H1-Setup. Alle Märkte: ' + esc(markets.map(function (x) { return x.id + " " + h12Short(x.h12.state); }).join(" · ")) + '</div>';
+  }
+  s += '<div style="margin-top:8px;font-size:10px;color:' + C.muted + '">Übrige Märkte: ' + esc(markets.filter(function (x) { return !h12Active(x.h12.state); }).map(function (x) { return x.id + " " + h12Short(x.h12.state); }).join(" · ")) + '</div></div>';
+
+  // Stufen
+  s += '<div class="scn-panel" style="margin-top:10px"><div class="scn-head">07 // Signal-Stufen</div><div class="scn-tiers" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">';
+  [{ s: "LONG-BEREIT", rule: "Score ≥ 65, H4- und Daily-Trend aufwärts, nicht überdehnt" },
+   { s: "SHORT-BEREIT", rule: "Score ≥ 65, H4- und Daily-Trend abwärts, nicht überdehnt" },
+   { s: "BEOBACHTEN", rule: "Score < 65, Trends uneinig, keine Richtung oder überdehnt" },
+   { s: "BLOCKIERT", rule: "Daten veraltet oder ATR ≥ 2× Median" }].forEach(function (t) {
+    var list = markets.filter(function (x) { return x.signal === t.s; });
+    s += '<div style="border:1px solid ' + C.lineSoft + ';border-top:3px solid ' + sigColor(t.s) + ';background:' + tint(sigColor(t.s), "0e") + ';padding:10px;border-radius:2px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px"><span style="color:' + sigColor(t.s) + ';font-weight:700;letter-spacing:.5px">' + sigIcon(t.s) + ' ' + t.s + '</span><span style="font-family:' + TECHNO + ';font-size:22px;font-weight:700;color:' + sigColor(t.s) + '">' + (counts[t.s] || 0) + '</span></div>' +
+      '<div style="font-size:10px;color:' + C.muted + ';margin:4px 0">' + t.rule + '</div><div style="display:flex;flex-wrap:wrap;gap:4px">';
+    list.forEach(function (x) { s += '<button type="button" data-sel="' + esc(x.id) + '" style="' + btnStyle(x.id === m.id) + ';color:' + (x.signal === "BLOCKIERT" ? C.gray : dc(x.direction)) + '">' + esc(x.id) + '</button>'; });
+    s += '</div></div>';
+  });
+  s += '</div></div>';
+
+  // Regeln
+  s += '<div class="scn-panel" style="margin-top:10px"><div class="scn-head">08 // Bewertungslogik</div>' +
+    '<div style="font-size:11px;color:' + C.text + ';line-height:1.6">Score 0–100 = Marktstruktur (max. 25) + Momentum (max. 20) + Donchian 20 (max. 15) + Risiko-Filter (max. 15) + Volumenfluss (max. 10) + Alarmnähe (max. 15). Marktstruktur: Übereinstimmung von EMA-50/200-Trend und Swing-Struktur (höhere Hochs/Tiefs bzw. tiefere Hochs/Tiefs) auf H4 und Daily. Momentum: RSI 14 und ROC 10, gewertet in Trendrichtung. Donchian: Lage des Kurses im 20-Kerzen-Kanal in Trendrichtung, Ausbruch zählt voll. Risiko: ATR 14 in % vom Kurs im Vergleich zum eigenen Median der letzten 100 H4-Kerzen; Abzug bei Überdehnung über 3 ATR von der EMA 50. Volumen: nur wo Yahoo Volumen liefert (Futures, BTC), sonst neutral 5. Alarmnähe: Abstand zum nächsten Preisalarm in H4-ATR, ohne Preisalarm neutral 7,5. H4-Kerzen sind aus H1-Daten im 4-Stunden-Raster (Wiener Zeit) zusammengefasst; nur abgeschlossene Kerzen.</div>' +
+    '<div style="font-size:11px;color:' + C.text + ';line-height:1.6;margin-top:8px;border-top:1px dashed ' + C.lineSoft + ';padding-top:8px"><b style="color:' + C.amber + '">H12/H1-Strategie (Liquidity School):</b> Zuerst ein Liquidity Sweep auf H12, danach ein Market Structure Break (MSB) auf H1 in die Gegenrichtung. Entry als Limit bei 50 % der MSB-Zone, SL am Sweep-Extrem, Ziele 1R bis maximal 2R. Montags keine Trades. Festgelegte Auslegung, wo die Unterlagen nichts Genaues sagen: H12-Raster 00–12 und 12–24 Uhr Wiener Zeit. Ein Swing ist ein Fractal mit 2 Kerzen links und rechts. Gesweepte Level sind das jüngste ungebrochene H12-Fractal-Hoch/-Tief sowie Vortages- und Vorwochenhoch/-tief. Ein Sweep liegt vor, wenn der Docht das Level nimmt und die H12-Kerze wieder davor schließt; ein Sweep beider Seiten in derselben Kerze ist ungültig. Der H1-MSB ist ein H1-Schluss über dem letzten bestätigten H1-Fractal-Hoch (bullisch) bzw. unter dem letzten H1-Fractal-Tief (bärisch), gezählt erst nach Schluss der Sweep-Kerze. Die MSB-Zone reicht vom Sweep-Extrem bis zum gebrochenen H1-Level. Ungültig wird ein Setup, wenn das 2R-Ziel vor dem Entry erreicht wird, wenn eine H12-Kerze vor dem MSB jenseits des Sweep-Extrems schließt, bei einem neuen gegenläufigen H12-Sweep oder wenn der Sweep älter als 10 H12-Kerzen (etwa 5 Tage) ist und kein Entry kam. Das H12/H1-Setup ist ein eigenes Signal und verändert den Score 0–100 und das Trend-Signal nicht. Nicht automatisch geprüft werden die News-Sperre (2 Stunden vor und nach News), die Absicherung im Weekly- und Monthly-Chart und der attraktive Zielbereich. Orderblöcke und FVGs sind laut Regelblatt Teil der Setup-Kategorien A++/A+, aber nicht Voraussetzung für das H12H1-Grundsetup, daher hier nicht als Filter.</div></div>';
+
+  s += '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:10px;color:' + C.muted + ';padding:0 4px"><span>LEGENDE</span>' +
+    badge("LONG / BULLISCH", C.green, "▲") + badge("SHORT / BÄRISCH", C.red, "▼") + badge("NEUTRAL / BEOBACHTEN", C.light, "◆") + badge("BLOCKIERT / UNGÜLTIG", C.gray, "×") +
+    '<span style="flex-basis:100%;line-height:1.5">Sparklines und farbige Seitenränder zeigen die Trendrichtung des Marktes (H4 + Daily); die Signal-Markierung zeigt, ob ein Handelssignal vorliegt.</span></div>' +
+    '<div style="margin-top:10px;font-size:10px;color:' + C.muted + ';line-height:1.6;padding:0 4px">Stand: ' + esc(DATA.stand) + ' (Europe/Vienna) · Neu berechnet werktags stündlich und am Wochenende alle 4 Stunden. „Neu laden“ holt den zuletzt veröffentlichten Stand.<br>Keine Anlageberatung; Kurse sind Näherungswerte (Yahoo-Futures/Index statt Broker-CFD).</div>';
+
+  app.innerHTML = s;
+  window.scrollTo(0, y);
+}
+
+function valid(j) { return j && typeof j.stand === "string" && Array.isArray(j.markets) && j.markets.length > 0; }
+
+function load(manual) {
+  if (loading) return Promise.resolve();
+  loading = true;
+  if (manual) { clearTimeout(fbTimer); fb = "running"; if (DATA) render(); }
+  return fetch("data.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (j) {
+      if (!valid(j)) throw new Error("ungültige Daten");
+      DATA = j; loading = false;
+      if (manual) { fb = "done"; fbTimer = setTimeout(function () { fb = "idle"; render(); }, 3500); }
+      render();
+    })
+    .catch(function (e) {
+      loading = false;
+      if (!DATA) { document.getElementById("app").innerHTML = '<div class="scn-loading">Daten konnten nicht geladen werden. Bitte Seite neu öffnen.</div>'; return; }
+      if (manual) fb = "failed";
+      render();
+    });
+}
+
+document.getElementById("app").addEventListener("click", function (ev) {
+  var t = ev.target;
+  var b = t.closest ? t.closest("[data-sel],[data-filter],#reload") : null;
+  if (!b) return;
+  if (b.id === "reload") { load(true); return; }
+  if (b.hasAttribute("data-filter")) { filter = b.getAttribute("data-filter"); render(); return; }
+  sel = b.getAttribute("data-sel"); render();
+});
+
+var hiddenAt = 0;
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+  if (document.visibilityState === "visible") load(false);
+});
+window.addEventListener("pageshow", function (ev) { if (ev.persisted) load(false); });
+
+load(false);
+})();
+</script>
+</body>
+</html>

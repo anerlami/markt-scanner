@@ -483,12 +483,13 @@ def detect_sweeps(h12, n=2, max_age=220):
         c = k - n; v = L[c]
         return all(L[j] > v for j in range(k-2*n, k+1) if j != c)
     trend = 0; rhi = rlo = run_hi = run_lo = last_fh = last_fl = float("nan")
+    rhi_i = rlo_i = run_hi_i = run_lo_i = -10**9
     fhs, fls, out = [], [], []
     isn = lambda x: x != x
     for k in range(len(h12)):
         hi, lo, cl = float(H[k]), float(L[k]), float(C[k])
-        run_hi = hi if isn(run_hi) else max(run_hi, hi)
-        run_lo = lo if isn(run_lo) else min(run_lo, lo)
+        if isn(run_hi) or hi > run_hi: run_hi, run_hi_i = hi, k
+        if isn(run_lo) or lo < run_lo: run_lo, run_lo_i = lo, k
         fhs = [(b_, p_) for b_, p_ in fhs if k - b_ <= max_age]
         fls = [(b_, p_) for b_, p_ in fls if k - b_ <= max_age]
         eq = rlo + 0.5*(rhi - rlo) if not (isn(rhi) or isn(rlo)) else float("nan")
@@ -496,8 +497,9 @@ def detect_sweeps(h12, n=2, max_age=220):
         br_lo = [(b_, p_) for b_, p_ in fls if cl <= p_]
         sw_hi = [(b_, p_) for b_, p_ in fhs if hi > p_ and cl < p_]
         br_hi = [(b_, p_) for b_, p_ in fhs if cl >= p_]
-        ext_bull = (not isn(rlo)) and lo < rlo and cl > rlo
-        ext_bear = (not isn(rhi)) and hi > rhi and cl < rhi
+        # Range-Extrem zaehlt erst, wenn es als Swing bestaetigt ist (mind. n Kerzen danach), wie im Original-Indikator
+        ext_bull = (not isn(rlo)) and lo < rlo and cl > rlo and (k - rlo_i) > n
+        ext_bear = (not isn(rhi)) and hi > rhi and cl < rhi and (k - rhi_i) > n
         bull = ext_bull or bool(sw_lo); bear = ext_bear or bool(sw_hi)
         brk_up = (not isn(last_fh)) and cl > last_fh and trend != 1
         brk_dn = (not isn(last_fl)) and cl < last_fl and trend != -1
@@ -517,12 +519,12 @@ def detect_sweeps(h12, n=2, max_age=220):
         if br_hi:
             fhs = [x for x in fhs if x not in set(br_hi)]
         if brk_up:
-            trend = 1; rlo = run_lo; rhi = hi; run_hi = hi; last_fh = float("nan"); out = []
+            trend = 1; rlo, rlo_i = run_lo, run_lo_i; rhi, rhi_i = hi, k; run_hi, run_hi_i = hi, k; last_fh = float("nan"); out = []
         elif brk_dn:
-            trend = -1; rhi = run_hi; rlo = lo; run_lo = lo; last_fl = float("nan"); out = []
+            trend = -1; rhi, rhi_i = run_hi, run_hi_i; rlo, rlo_i = lo, k; run_lo, run_lo_i = lo, k; last_fl = float("nan"); out = []
         else:
-            if trend == 1: rhi = hi if isn(rhi) else max(rhi, hi)
-            elif trend == -1: rlo = lo if isn(rlo) else min(rlo, lo)
+            if trend == 1 and (isn(rhi) or hi > rhi): rhi, rhi_i = hi, k
+            elif trend == -1 and (isn(rlo) or lo < rlo): rlo, rlo_i = lo, k
         if trend == 0 and not (brk_up or brk_dn):
             pass
         if fr_hi(k):

@@ -304,7 +304,7 @@ function render() {
   s += '<div style="padding:6px 0 0"><div style="display:flex;justify-content:space-between;gap:6px;font-size:12px"><span style="color:' + C.text + ';letter-spacing:.8px">07 H12/H1 LIQUIDITY</span>' + hBadge(m.h12) + '</div>' +
     '<div style="font-size:10px;color:' + C.muted + ';margin:2px 0 4px">H12-Sweep → H1-MSB → Limit 50 % MSB-Zone · eigenes Signal, ohne Punkte im Score</div>' +
     '<div style="font-size:10px;color:' + dc(m.h12.dir) + '">' + (m.h12.dir !== 0 ? arrow(m.h12.dir) + " " + h12Dir(m.h12.dir) + " · Sweep " + esc(m.h12.sweep_time || "–") + (m.h12.kms ? " · " + esc(m.h12.kms) : "") : "kein H12-Sweep") + (m.h12.monday_block ? " · MONTAG-SPERRE" : "") + '</div>' +
-    h12Steps(m.h12) + '</div></div>';
+    h12Steps(m.h12) + (m.h12.last_trade ? '<div style="font-size:10px;color:' + C.muted + ';margin-top:3px">' + esc(m.h12.last_trade.text) + '</div>' : '') + '</div></div>';
 
   s += '<div class="scn-panel"><div class="scn-head">02 // Alarm-Märkte</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:3px 10px;font-size:10px;line-height:1.4;margin:0 0 8px;color:#a8b8ca"><span style="width:100%">Schritte des letzten H12/H1-Setups (unabhängig von der Trendrichtung):</span><span><span style="color:#35dc82;font-weight:800">✓</span> erledigt</span><span><span style="color:#8b95a3">○</span> offen / entfallen</span><span><span style="color:#ff526b;font-weight:800">✗</span> hier ungültig</span></div>';
@@ -358,7 +358,7 @@ function render() {
       tile("KMS H12", h.kms || "–", h.age_h12 === null || h.age_h12 === undefined ? "" : "Sweep vor " + h.age_h12 + " H12-Kerzen") +
       tile("Montag-Sperre", h.monday_block ? "AKTIV" : "nein", h.monday_entry ? "Entry an einem Montag" : "Montags keine Trades", h.monday_block ? C.red : C.amber) + '</div>';
   } else {
-    s += '<div style="font-size:11px;color:' + C.muted + '">Kein H12-Sweep in den verfügbaren Daten.</div>';
+    s += '<div style="font-size:11px;color:' + C.muted + '">Kein aktives H12/H1-Setup aus TradingView-Alarmen.</div>';
   }
   if (h.notes && h.notes.length) s += '<div style="margin-top:6px;font-size:10px;color:' + C.muted + '">' + esc(h.notes.join(" · ")) + (h.tp1_hit ? " · TP1 erreicht " + esc(h.tp1_hit) : "") + '</div>';
   s += '</div></div>';

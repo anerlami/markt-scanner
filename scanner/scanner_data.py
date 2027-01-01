@@ -808,7 +808,7 @@ def _after(h1, t0):
         return h1
     return h1[h1.index + pd.Timedelta(hours=1) > t0]
 
-def h12h1_from_alerts(mk, h1, now, state):
+def _h12h1_from_alerts(mk, h1, now, state):
     kind = mk["kind"]
     nowts = pd.Timestamp(now).tz_convert(VIENNA)
     res = dict(state="KEIN SETUP (kein Alarm)", dir=0, notes=[], source="TradingView-Alarm",
@@ -913,8 +913,14 @@ def h12h1_from_alerts(mk, h1, now, state):
         res["monday_entry"] = True
     if tp_hit is not None:
         res["tp1_hit"] = ts_de(tp_hit)
+        res["_close"] = ("TP", pd.Timestamp(tp_hit).tz_convert("UTC").isoformat())
     if sl_hit is not None:
         res["sl_hit"] = ts_de(sl_hit)
+        res["_close"] = ("SL", pd.Timestamp(sl_hit).tz_convert("UTC").isoformat())
+    if missed:
+        res["_close"] = ("verpasst", pd.Timestamp(t).tz_convert("UTC").isoformat())
+    if s.get("invalidated"):
+        res["_close"] = ("ungültig", s["invalidated"]["time"])
 
     notes = res["notes"]
     invalid_reason = None
@@ -960,8 +966,6 @@ def h12h1_from_alerts(mk, h1, now, state):
         notes.append("Entry erreicht / TP / SL nach dem Alarm aus den Kursdaten (H1) beurteilt")
     elif (msb or ea) and ea:
         notes.append("Entry erreicht nur laut Entry-Alarm")
-    if setup_type and "H12" not in setup_type:
-        notes.append(f"Achtung: Alarm gehört zum Setup {setup_type}, nicht H12/H1")
 
     invalid = res["state"] == "UNGÜLTIG"
     steps = _empty_steps()
@@ -1003,19 +1007,97 @@ def h12h1_from_alerts(mk, h1, now, state):
         res["tp2"] = tp2
     return res
 
+def _alerts_module():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ingest_alert
+    return ingest_alert
+
+def _last_trade(m, nowts):
+    lt = m.get("last_trade")
+    if not lt:
+        return None
+    age = (nowts - _alert_dt(lt["time"])).total_seconds()
+    if age > 24 * 3600:
+        return None
+    text = f"Letzter Trade: {lt['result']} am {_alert_de(lt['time'])}"
+    return dict(result=lt["result"], time=_alert_de(lt["time"]), text=text)
+
+def h12h1_from_alerts(mk, h1, now, state):
+    return h12h1_compute(mk, h1, now, state)[0]
+
+def h12h1_compute(mk, h1, now, state):
+    ia = _alerts_module()
+    nowts = pd.Timestamp(now).tz_convert(VIENNA)
+    m = (state.get("markets") or {}).get(mk["id"]) or {}
+    s = m.get("setup")
+    closed = None
+    res = None
+    if s and ia.is_h12h1_setup(s):
+        res = _h12h1_from_alerts(mk, h1, now, state)
+        closed = res.pop("_close", None)
+    # Abgelaufene Setups bleiben wie bisher 5 Tage nach dem letzten Alarm ungültig,
+    # außer der Trade wurde vorher durch TP/SL/Invalidierung beendet.
+    if closed and res is not None:
+        last = (s.get("last_event") or {}).get("time") or s.get("start_time")
+        if closed[0] != "ungültig" and s.get("invalidated") is None:
+            if (_alert_dt(closed[1]) - _alert_dt(last)).total_seconds() > (ALERT_MAX_AGE_DAYS * 86400 + 3600):
+                # Setup war vor dem Treffer bereits abgelaufen: kein Trade-Abschluss
+                closed = None
+    if closed and res is not None:
+        m = dict(m)
+        m["setup"] = None
+        m["last_trade"] = dict(result=closed[0], time=closed[1])
+        res = None
+        reset = True
+    else:
+        reset = bool(s is None or not ia.is_h12h1_setup(s)) and bool(m.get("last_trade"))
+
+    if res is None:
+        res = dict(state="KEIN SETUP" if reset else "KEIN SETUP (kein Alarm)", dir=0, notes=[],
+                   source="TradingView-Alarm", monday_block=nowts.weekday() == 0)
+        res["steps"] = _empty_steps("offen" if reset else "kein Alarm")
+        if not reset:
+            res["notes"].append("kein H12/H1-Alarm von Liquidity School PRO für diesen Markt")
+    lt = _last_trade(m, nowts)
+    res["last_trade"] = lt
+    if lt:
+        res["notes"].append(lt["text"])
+    return res, closed
+
+def persist_closures(closures):
+    ia = _alerts_module()
+    lock = ia.acquire_lock(ALERTS_STATE)
+    try:
+        st = ia.load_state(ALERTS_STATE)
+        changed = False
+        for mid, original, closed in closures:
+            m = (st.get("markets") or {}).get(mid) or {}
+            if m.get("setup") == original:
+                ia.close_setup(m, closed[1], closed[0] + " erreicht" if closed[0] in ("TP", "SL") else closed[0], result=closed[0])
+                m["history"] = (m.get("history", []) + [dict(time=closed[1], kind="closed", dir=original.get("dir"),
+                                subject="", text="", action="reset", reason=closed[0])])[-ia.HISTORY_MAX:]
+                changed = True
+        if changed:
+            ia.save_state(ALERTS_STATE, st)
+    finally:
+        lock.close()
+
 def h12_trace_alerts(mk, s):
     return ["H12/H1 (nur TradingView-Alarme): " + s["state"] + ((" – " + "; ".join(s["notes"])) if s.get("notes") else "") + "."]
 
 def main():
     now = datetime.now(VIENNA)
     alert_state = load_alerts_state()
+    closures = []
     out = dict(generated_at=now.isoformat(), stand=now.strftime("%d.%m.%Y %H:%M"), timezone="Europe/Vienna", markets=[], errors=[])
     for mk in MARKETS:
         try:
             h, d = load(mk["yahoo"])
             h4 = build_h4(h, now)
             h1c = closed_h1(h, now)
-            setup = h12h1_from_alerts(mk, h, now, alert_state)
+            setup, closed = h12h1_compute(mk, h, now, alert_state)
+            if closed:
+                closures.append((mk["id"], alert_state["markets"][mk["id"]]["setup"], closed))
             dd = drop_incomplete_daily(d, mk["kind"], now)
             h4m = tf_metrics(h4)
             dm = tf_metrics(dd)
@@ -1037,6 +1119,8 @@ def main():
         except Exception as e:
             out["errors"].append(dict(id=mk["id"], error=str(e)))
             print(mk["id"], "ERROR", e, file=sys.stderr)
+    if closures:
+        persist_closures(closures)
     out["markets"].sort(key=lambda m: -m["score"])
     for i, m in enumerate(out["markets"]):
         m["rank"] = i + 1

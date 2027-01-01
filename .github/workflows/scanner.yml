@@ -75,7 +75,7 @@ jobs:
       - name: data.json veröffentlichen
         run: |
           set -euo pipefail
-          if git diff --quiet -- data.json && git diff --cached --quiet -- data.json; then
+          if git diff --quiet -- data.json scanner/alerts_state.json && git diff --cached --quiet -- data.json scanner/alerts_state.json; then
             echo "Keine Änderung an data.json."
             exit 0
           fi
@@ -83,8 +83,9 @@ jobs:
           git config user.email "markt-scanner@users.noreply.github.com"
           SAVED="$RUNNER_TEMP/generated-data.json"
           cp data.json "$SAVED"
+          cp scanner/alerts_state.json "$RUNNER_TEMP/generated-alerts.json"
           STAND=$(python -c "import json;print(json.load(open('data.json'))['stand'])")
-          git add data.json
+          git add data.json scanner/alerts_state.json
           git commit -m "Scanner-Daten aktualisieren ($STAND)"
 
           for i in 1 2 3 4 5; do

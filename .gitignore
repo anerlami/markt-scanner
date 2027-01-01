@@ -1,3 +1,4 @@
 scanner/scanner_data.json
 scanner/embed.json
 __pycache__/
+scanner/.alerts_state.lock

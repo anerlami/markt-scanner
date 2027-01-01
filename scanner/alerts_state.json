@@ -1,98 +1,8 @@
 {
- "version": 1,
+ "version": 2,
  "markets": {
-  "GER40": {
-   "setup": {
-    "active": true,
-    "dir": 0,
-    "setup_type": null,
-    "start_time": "2026-12-10T16:28:00+00:00",
-    "start_kind": "sweep",
-    "sweep": {
-     "time": "2026-12-10T16:28:00+00:00",
-     "dir": 0,
-     "tf": null,
-     "level_name": null,
-     "sweep_type": null,
-     "trend": null,
-     "extra": null,
-     "wait_for": null,
-     "generic": true,
-     "text": "SWEEP"
-    },
-    "msb": null,
-    "entry_alert": null,
-    "levels": null,
-    "trend": null,
-    "sweep_type": null,
-    "invalidated": null,
-    "last_event": {
-     "time": "2026-12-10T16:28:00+00:00",
-     "kind": "sweep",
-     "dir": 0,
-     "subject": "Meldung: SWEEP",
-     "text": "SWEEP"
-    }
-   },
-   "history": [
-    {
-     "time": "2026-12-10T16:28:00+00:00",
-     "kind": "sweep",
-     "dir": 0,
-     "subject": "Meldung: SWEEP",
-     "text": "SWEEP",
-     "action": "setup"
-    }
-   ]
-  },
-  "NAS100": {
-   "setup": null,
-   "history": [
-    {
-     "time": "2026-12-28T15:15:17+00:00",
-     "kind": "entry",
-     "dir": 0,
-     "subject": "Meldung: Achtung Entry",
-     "text": "Achtung Entry",
-     "action": "entry_ohne_setup"
-    }
-   ]
-  },
   "USDCAD": {
-   "setup": {
-    "active": true,
-    "dir": 1,
-    "setup_type": "H1 / H1",
-    "start_time": "2026-12-31T08:00:07+00:00",
-    "start_kind": "msb",
-    "sweep": null,
-    "msb": {
-     "time": "2026-12-31T08:00:07+00:00",
-     "dir": 1,
-     "tf": "H1",
-     "text": "USDCAD\nUSDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 1.44206\nStopp Loss: 1.4406\nTake Profit: 1.44425"
-    },
-    "entry_alert": null,
-    "levels": {
-     "entry": 1.44206,
-     "sl": 1.4406,
-     "tp": 1.44425,
-     "tp2": null,
-     "time": "2026-12-31T08:00:07+00:00",
-     "source": "MSB-Alarm"
-    },
-    "trend": "Counter-Trend",
-    "sweep_type": "Kein Liquidity Sweep",
-    "invalidated": null,
-    "last_event": {
-     "time": "2026-12-31T08:00:07+00:00",
-     "kind": "msb",
-     "dir": 1,
-     "subject": "Meldung: USDCAD",
-     "text": "USDCAD\nUSDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 1.44206\nStopp Loss: 1.4406\nTake Profit: 1.44425"
-    },
-    "orderblock": "bärischer HTF Orderblock wurde berührt"
-   },
+   "setup": null,
    "history": [
     {
      "time": "2026-12-30T15:00:07+00:00",
@@ -100,7 +10,9 @@
      "dir": -1,
      "subject": "Meldung: USDCAD",
      "text": "USDCAD\nUSDCAD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 1.44282\nStopp Loss: 1.44442\nTake Profit: 1.44042",
-     "action": "setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     },
     {
      "time": "2026-12-31T08:00:07+00:00",
@@ -108,90 +20,14 @@
      "dir": 1,
      "subject": "Meldung: USDCAD",
      "text": "USDCAD\nUSDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 1.44206\nStopp Loss: 1.4406\nTake Profit: 1.44425",
-     "action": "setup"
-    }
-   ],
-   "previous": [
-    {
-     "active": false,
-     "dir": -1,
-     "setup_type": "H1 / H1",
-     "start_time": "2026-12-30T15:00:07+00:00",
-     "start_kind": "msb",
-     "sweep": null,
-     "msb": {
-      "time": "2026-12-30T15:00:07+00:00",
-      "dir": -1,
-      "tf": "H1",
-      "text": "USDCAD\nUSDCAD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 1.44282\nStopp Loss: 1.44442\nTake Profit: 1.44042"
-     },
-     "entry_alert": null,
-     "levels": {
-      "entry": 1.44282,
-      "sl": 1.44442,
-      "tp": 1.44042,
-      "tp2": null,
-      "time": "2026-12-30T15:00:07+00:00",
-      "source": "MSB-Alarm"
-     },
-     "trend": "Pro-Trend",
-     "sweep_type": "Kein Liquidity Sweep",
-     "invalidated": null,
-     "last_event": {
-      "time": "2026-12-30T15:00:07+00:00",
-      "kind": "msb",
-      "dir": -1,
-      "subject": "Meldung: USDCAD",
-      "text": "USDCAD\nUSDCAD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 1.44282\nStopp Loss: 1.44442\nTake Profit: 1.44042"
-     },
-     "orderblock": null,
-     "closed": {
-      "time": "2026-12-31T08:00:07+00:00",
-      "reason": "gegenläufiger Alarm"
-     }
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     }
    ]
   },
   "SPX500": {
-   "setup": {
-    "active": true,
-    "dir": 1,
-    "setup_type": "H1 / H1",
-    "start_time": "2026-12-31T03:00:13+00:00",
-    "start_kind": "msb",
-    "sweep": null,
-    "msb": {
-     "time": "2026-12-31T03:00:13+00:00",
-     "dir": 1,
-     "tf": "H1",
-     "text": "SPX500\nSPX500USD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: Sweep findet im bullischen Orderblock statt!\nEntry: 7338.4\nStopp Loss: 7327.6\nTake Profit: 7354.6"
-    },
-    "entry_alert": {
-     "time": "2026-12-31T03:00:51+00:00",
-     "dir": 1,
-     "kind": "buy",
-     "text": "SPX500\nbuy"
-    },
-    "levels": {
-     "entry": 7338.4,
-     "sl": 7327.6,
-     "tp": 7354.6,
-     "tp2": null,
-     "time": "2026-12-31T03:00:13+00:00",
-     "source": "MSB-Alarm"
-    },
-    "trend": "Counter-Trend",
-    "sweep_type": "Kein Liquidity Sweep",
-    "invalidated": null,
-    "last_event": {
-     "time": "2026-12-31T03:00:51+00:00",
-     "kind": "entry",
-     "dir": 1,
-     "subject": "Meldung: SPX500",
-     "text": "SPX500\nbuy"
-    },
-    "orderblock": "Sweep findet im bullischen Orderblock statt!"
-   },
+   "setup": null,
    "history": [
     {
      "time": "2026-12-30T16:00:19+00:00",
@@ -199,7 +35,9 @@
      "dir": -1,
      "subject": "Meldung: SPX500",
      "text": "SPX500\nSPX500USD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock Sweep findet im bullischen Orderblock statt!\nEntry: 7399.8\nStopp Loss: 7419\nTake Profit: 7371",
-     "action": "setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     },
     {
      "time": "2026-12-31T03:00:13+00:00",
@@ -207,7 +45,9 @@
      "dir": 1,
      "subject": "Meldung: SPX500",
      "text": "SPX500\nSPX500USD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: Sweep findet im bullischen Orderblock statt!\nEntry: 7338.4\nStopp Loss: 7327.6\nTake Profit: 7354.6",
-     "action": "setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     },
     {
      "time": "2026-12-31T03:00:51+00:00",
@@ -215,90 +55,14 @@
      "dir": 1,
      "subject": "Meldung: SPX500",
      "text": "SPX500\nbuy",
-     "action": "entry"
-    }
-   ],
-   "previous": [
-    {
-     "active": false,
-     "dir": -1,
-     "setup_type": "H1 / H1",
-     "start_time": "2026-12-30T16:00:19+00:00",
-     "start_kind": "msb",
-     "sweep": null,
-     "msb": {
-      "time": "2026-12-30T16:00:19+00:00",
-      "dir": -1,
-      "tf": "H1",
-      "text": "SPX500\nSPX500USD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock Sweep findet im bullischen Orderblock statt!\nEntry: 7399.8\nStopp Loss: 7419\nTake Profit: 7371"
-     },
-     "entry_alert": null,
-     "levels": {
-      "entry": 7399.8,
-      "sl": 7419.0,
-      "tp": 7371.0,
-      "tp2": null,
-      "time": "2026-12-30T16:00:19+00:00",
-      "source": "MSB-Alarm"
-     },
-     "trend": "Pro-Trend",
-     "sweep_type": "Kein Liquidity Sweep",
-     "invalidated": null,
-     "last_event": {
-      "time": "2026-12-30T16:00:19+00:00",
-      "kind": "msb",
-      "dir": -1,
-      "subject": "Meldung: SPX500",
-      "text": "SPX500\nSPX500USD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock Sweep findet im bullischen Orderblock statt!\nEntry: 7399.8\nStopp Loss: 7419\nTake Profit: 7371"
-     },
-     "orderblock": null,
-     "closed": {
-      "time": "2026-12-31T03:00:13+00:00",
-      "reason": "gegenläufiger Alarm"
-     }
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Entry ohne aktives H12/H1-Setup"
     }
    ]
   },
   "BTCUSD": {
-   "setup": {
-    "active": true,
-    "dir": -1,
-    "setup_type": "H1 / H1",
-    "start_time": "2027-01-01T15:00:04+00:00",
-    "start_kind": "msb",
-    "sweep": null,
-    "msb": {
-     "time": "2027-01-01T15:00:04+00:00",
-     "dir": -1,
-     "tf": "H1",
-     "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 49027.55\nStopp Loss: 49590.99\nTake Profit: 48182.39"
-    },
-    "entry_alert": {
-     "time": "2027-01-01T15:00:29+00:00",
-     "dir": -1,
-     "kind": "sell",
-     "text": "BTCUSD\nsell"
-    },
-    "levels": {
-     "entry": 49027.55,
-     "sl": 49590.99,
-     "tp": 48182.39,
-     "tp2": null,
-     "time": "2027-01-01T15:00:04+00:00",
-     "source": "MSB-Alarm"
-    },
-    "trend": "Pro-Trend",
-    "sweep_type": "Kein Liquidity Sweep",
-    "invalidated": null,
-    "last_event": {
-     "time": "2027-01-01T15:00:29+00:00",
-     "kind": "entry",
-     "dir": -1,
-     "subject": "Meldung: BTCUSD",
-     "text": "BTCUSD\nsell"
-    },
-    "orderblock": null
-   },
+   "setup": null,
    "history": [
     {
      "time": "2026-12-30T17:51:53+00:00",
@@ -306,7 +70,9 @@
      "dir": 1,
      "subject": "Meldung: BTCUSD",
      "text": "BTCUSD\nbuy",
-     "action": "entry_ohne_setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Entry ohne aktives H12/H1-Setup"
     },
     {
      "time": "2026-12-31T16:00:19+00:00",
@@ -314,7 +80,9 @@
      "dir": -1,
      "subject": "Meldung: BTCUSD",
      "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 50615.64\nStopp Loss: 51176.29\nTake Profit: 49774.665",
-     "action": "setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     },
     {
      "time": "2027-01-01T15:00:04+00:00",
@@ -322,7 +90,9 @@
      "dir": -1,
      "subject": "Meldung: BTCUSD",
      "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 49027.55\nStopp Loss: 49590.99\nTake Profit: 48182.39",
-     "action": "setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     },
     {
      "time": "2027-01-01T15:00:29+00:00",
@@ -330,90 +100,14 @@
      "dir": -1,
      "subject": "Meldung: BTCUSD",
      "text": "BTCUSD\nsell",
-     "action": "entry"
-    }
-   ],
-   "previous": [
-    {
-     "active": false,
-     "dir": -1,
-     "setup_type": "H1 / H1",
-     "start_time": "2026-12-31T16:00:19+00:00",
-     "start_kind": "msb",
-     "sweep": null,
-     "msb": {
-      "time": "2026-12-31T16:00:19+00:00",
-      "dir": -1,
-      "tf": "H1",
-      "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 50615.64\nStopp Loss: 51176.29\nTake Profit: 49774.665"
-     },
-     "entry_alert": null,
-     "levels": {
-      "entry": 50615.64,
-      "sl": 51176.29,
-      "tp": 49774.665,
-      "tp2": null,
-      "time": "2026-12-31T16:00:19+00:00",
-      "source": "MSB-Alarm"
-     },
-     "trend": "Pro-Trend",
-     "sweep_type": "Kein Liquidity Sweep",
-     "invalidated": null,
-     "last_event": {
-      "time": "2026-12-31T16:00:19+00:00",
-      "kind": "msb",
-      "dir": -1,
-      "subject": "Meldung: BTCUSD",
-      "text": "BTCUSD\nBTCUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bullischer HTF Orderblock wurde berührt\nEntry: 50615.64\nStopp Loss: 51176.29\nTake Profit: 49774.665"
-     },
-     "orderblock": null,
-     "closed": {
-      "time": "2027-01-01T15:00:04+00:00",
-      "reason": "neuer Market Structure Shift"
-     }
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Entry ohne aktives H12/H1-Setup"
     }
    ]
   },
   "XAUUSD": {
-   "setup": {
-    "active": true,
-    "dir": -1,
-    "setup_type": "H1 / H1",
-    "start_time": "2026-12-31T11:00:02+00:00",
-    "start_kind": "msb",
-    "sweep": null,
-    "msb": {
-     "time": "2026-12-31T11:00:02+00:00",
-     "dir": -1,
-     "tf": "H1",
-     "text": "XAU\nXAUUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 3555.51\nStopp Loss: 3574.085\nTake Profit: 3527.6475"
-    },
-    "entry_alert": {
-     "time": "2026-12-31T11:18:08+00:00",
-     "dir": -1,
-     "kind": "sell",
-     "text": "XAU\nsell"
-    },
-    "levels": {
-     "entry": 3555.51,
-     "sl": 3574.085,
-     "tp": 3527.6475,
-     "tp2": null,
-     "time": "2026-12-31T11:00:02+00:00",
-     "source": "MSB-Alarm"
-    },
-    "trend": "Pro-Trend",
-    "sweep_type": "Kein Liquidity Sweep",
-    "invalidated": null,
-    "last_event": {
-     "time": "2026-12-31T11:18:08+00:00",
-     "kind": "entry",
-     "dir": -1,
-     "subject": "Meldung: XAU",
-     "text": "XAU\nsell"
-    },
-    "orderblock": null
-   },
+   "setup": null,
    "history": [
     {
      "time": "2026-12-31T03:00:05+00:00",
@@ -421,7 +115,9 @@
      "dir": 1,
      "subject": "Meldung: XAU",
      "text": "XAU\nXAUUSD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 3537.245\nStopp Loss: 3509.155\nTake Profit: 3579.38",
-     "action": "setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     },
     {
      "time": "2026-12-31T11:00:02+00:00",
@@ -429,7 +125,9 @@
      "dir": -1,
      "subject": "Meldung: XAU",
      "text": "XAU\nXAUUSD: Bärischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Pro-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock bärischer HTF Orderblock wurde berührt\nEntry: 3555.51\nStopp Loss: 3574.085\nTake Profit: 3527.6475",
-     "action": "setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     },
     {
      "time": "2026-12-31T11:18:08+00:00",
@@ -437,90 +135,14 @@
      "dir": -1,
      "subject": "Meldung: XAU",
      "text": "XAU\nsell",
-     "action": "entry"
-    }
-   ],
-   "previous": [
-    {
-     "active": false,
-     "dir": 1,
-     "setup_type": "H1 / H1",
-     "start_time": "2026-12-31T03:00:05+00:00",
-     "start_kind": "msb",
-     "sweep": null,
-     "msb": {
-      "time": "2026-12-31T03:00:05+00:00",
-      "dir": 1,
-      "tf": "H1",
-      "text": "XAU\nXAUUSD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 3537.245\nStopp Loss: 3509.155\nTake Profit: 3579.38"
-     },
-     "entry_alert": null,
-     "levels": {
-      "entry": 3537.245,
-      "sl": 3509.155,
-      "tp": 3579.38,
-      "tp2": null,
-      "time": "2026-12-31T03:00:05+00:00",
-      "source": "MSB-Alarm"
-     },
-     "trend": "Counter-Trend",
-     "sweep_type": "Kein Liquidity Sweep",
-     "invalidated": null,
-     "last_event": {
-      "time": "2026-12-31T03:00:05+00:00",
-      "kind": "msb",
-      "dir": 1,
-      "subject": "Meldung: XAU",
-      "text": "XAU\nXAUUSD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bärischer HTF Orderblock wurde berührt\nEntry: 3537.245\nStopp Loss: 3509.155\nTake Profit: 3579.38"
-     },
-     "orderblock": "bärischer HTF Orderblock wurde berührt",
-     "closed": {
-      "time": "2026-12-31T11:00:02+00:00",
-      "reason": "gegenläufiger Alarm"
-     }
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Entry ohne aktives H12/H1-Setup"
     }
    ]
   },
   "AUDCAD": {
-   "setup": {
-    "active": true,
-    "dir": 1,
-    "setup_type": "H1 / H1",
-    "start_time": "2026-12-31T15:00:25+00:00",
-    "start_kind": "msb",
-    "sweep": null,
-    "msb": {
-     "time": "2026-12-31T15:00:25+00:00",
-     "dir": 1,
-     "tf": "H1",
-     "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93639\nStopp Loss: 0.9349\nTake Profit: 0.938625"
-    },
-    "entry_alert": {
-     "time": "2026-12-31T15:19:03+00:00",
-     "dir": 1,
-     "kind": "buy",
-     "text": "AUDCAD\nbuy"
-    },
-    "levels": {
-     "entry": 0.93639,
-     "sl": 0.9349,
-     "tp": 0.938625,
-     "tp2": null,
-     "time": "2026-12-31T15:00:25+00:00",
-     "source": "MSB-Alarm"
-    },
-    "trend": "Counter-Trend",
-    "sweep_type": "Kein Liquidity Sweep",
-    "invalidated": null,
-    "last_event": {
-     "time": "2026-12-31T15:19:03+00:00",
-     "kind": "entry",
-     "dir": 1,
-     "subject": "Meldung: AUDCAD",
-     "text": "AUDCAD\nbuy"
-    },
-    "orderblock": "bullischer UND bärischer HTF Orderblock wurden berührt!"
-   },
+   "setup": null,
    "history": [
     {
      "time": "2026-12-31T03:00:11+00:00",
@@ -528,7 +150,9 @@
      "dir": 1,
      "subject": "Meldung: AUDCAD",
      "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93422\nStopp Loss: 0.93308\nTake Profit: 0.93593",
-     "action": "setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     },
     {
      "time": "2026-12-31T15:00:25+00:00",
@@ -536,7 +160,9 @@
      "dir": 1,
      "subject": "Meldung: AUDCAD",
      "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93639\nStopp Loss: 0.9349\nTake Profit: 0.938625",
-     "action": "setup"
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Setup H1 / H1 ist kein H12/H1-Setup"
     },
     {
      "time": "2026-12-31T15:19:03+00:00",
@@ -544,47 +170,9 @@
      "dir": 1,
      "subject": "Meldung: AUDCAD",
      "text": "AUDCAD\nbuy",
-     "action": "entry"
-    }
-   ],
-   "previous": [
-    {
-     "active": false,
-     "dir": 1,
-     "setup_type": "H1 / H1",
-     "start_time": "2026-12-31T03:00:11+00:00",
-     "start_kind": "msb",
-     "sweep": null,
-     "msb": {
-      "time": "2026-12-31T03:00:11+00:00",
-      "dir": 1,
-      "tf": "H1",
-      "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93422\nStopp Loss: 0.93308\nTake Profit: 0.93593"
-     },
-     "entry_alert": null,
-     "levels": {
-      "entry": 0.93422,
-      "sl": 0.93308,
-      "tp": 0.93593,
-      "tp2": null,
-      "time": "2026-12-31T03:00:11+00:00",
-      "source": "MSB-Alarm"
-     },
-     "trend": "Counter-Trend",
-     "sweep_type": "Kein Liquidity Sweep",
-     "invalidated": null,
-     "last_event": {
-      "time": "2026-12-31T03:00:11+00:00",
-      "kind": "msb",
-      "dir": 1,
-      "subject": "Meldung: AUDCAD",
-      "text": "AUDCAD\nAUDCAD: Bullischer Market Structure Shift im H1\nSetup: H1 / H1\nTrend: Counter-Trend\nArt des Sweeps: Kein Liquidity Sweep\nOrderblock: bullischer UND bärischer HTF Orderblock wurden berührt!\nEntry: 0.93422\nStopp Loss: 0.93308\nTake Profit: 0.93593"
-     },
-     "orderblock": "bullischer UND bärischer HTF Orderblock wurden berührt!",
-     "closed": {
-      "time": "2026-12-31T15:00:25+00:00",
-      "reason": "neuer Market Structure Shift"
-     }
+     "action": "ignored",
+     "ignored": true,
+     "reason": "Entry ohne aktives H12/H1-Setup"
     }
    ]
   },
@@ -592,7 +180,7 @@
    "setup": {
     "active": true,
     "dir": 1,
-    "setup_type": null,
+    "setup_type": "H12 / H1",
     "start_time": "2026-12-31T10:00:08+00:00",
     "start_kind": "sweep",
     "sweep": {
@@ -740,5 +328,5 @@
   "b5c837351dfce6d9b1274cba24fcd822f68bfa11"
  ],
  "unmapped": [],
- "updated_at": "2027-01-01T20:31:58+00:00"
+ "updated_at": "2027-01-01T20:41:11+00:00"
 }

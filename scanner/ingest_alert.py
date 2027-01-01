@@ -24,7 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_STATE = os.path.join(HERE, "alerts_state.json")
 HISTORY_MAX = 20
 SEEN_MAX = 3000
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+MAX_AGE_DAYS = 5
 
 # Symbol-/Namensvarianten -> Markt-ID des Scanners
 SYMBOL_MAP = {
@@ -159,6 +160,11 @@ def classify(seg, subject, body):
     market = map_symbol(chart, m_head.group(1) if m_head else None, first, subj_sym)
     info = dict(market=market, chart_symbol=chart, text=text)
 
+    manual = {"achtung entry", "sweep"}
+    subj_name = re.sub(r"^Meldung:\s*", "", subj, flags=re.I).strip().lower()
+    if subj_name in manual or any(ln.strip().lower() in manual for ln in seg):
+        return dict(info, kind="ignored", reason="manueller Alarm", manual=True)
+
     if re.search(r"\bkreuzend\b|\bcrossing\b|\bkreuzt\b", subj + " " + text, re.I) and "sweep" not in low and "structure" not in low:
         return dict(info, kind="ignored", reason="Preisalarm")
     if "·" in text and re.search(r"(demand|supply)-zone", low):
@@ -176,7 +182,7 @@ def classify(seg, subject, body):
         wm = re.search(r"(?i)warte auf\s+(\S+)\s+(MSB|Market Structure)", text)
         if wm:
             wait = wm.group(1).upper()
-        return dict(info, kind="sweep", dir=direction_word(m.group(1)), tf=tf, level_name=lvl,
+        return dict(info, kind="sweep", dir=direction_word(m.group(1)), tf=tf, level_name=lvl, setup_type=line_after(text, "Setup"),
                     trend=line_after(text, "Trend"), sweep_type=line_after(text, "Art des Sweeps"),
                     extra=line_after(text, "Zusatz"), wait_for=wait)
 
@@ -194,19 +200,23 @@ def classify(seg, subject, body):
 
     if re.search(r"(?i)invalid|ungültig", text):
         d = 1 if re.search(r"(?i)bull", text) else (-1 if re.search(r"(?i)bär|bear", text) else 0)
-        return dict(info, kind="invalid", dir=d)
+        return dict(info, kind="invalid", dir=d, setup_type=line_after(text, "Setup"))
 
     m = re.search(r"(?im)^\s*(buy|sell|long|short)\s*$", text)
     if m:
-        return dict(info, kind="entry", dir=direction_word(m.group(1)), entry_kind=m.group(1).lower())
+        return dict(info, kind="entry", dir=direction_word(m.group(1)), entry_kind=m.group(1).lower(), setup_type=line_after(text, "Setup"))
     if re.search(r"(?i)\bentry\b", text) or re.search(r"(?i)\bentry\b", subj):
         d = 1 if re.search(r"(?i)\b(buy|long)\b", text) else (-1 if re.search(r"(?i)\b(sell|short)\b", text) else 0)
-        return dict(info, kind="entry", dir=d, entry_kind="entry",
+        return dict(info, kind="entry", dir=d, entry_kind="entry", setup_type=line_after(text, "Setup"),
                     entry=field(text, "Entry"), sl=field(text, r"(?:Stopp?[- ]?Loss|SL)"), tp=field(text, r"(?:Take[- ]?Profit|TP)"))
-    if re.fullmatch(r"(?i)\s*sweep\s*", text) or re.fullmatch(r"(?i)meldung:\s*sweep\s*", subj):
-        return dict(info, kind="sweep", dir=0, tf=None, level_name=None, trend=None, sweep_type=None, extra=None,
-                    wait_for=None, generic=True)
     return dict(info, kind="ignored", reason="kein LS-PRO-Alarm erkannt")
+
+
+def acquire_lock(path):
+    import fcntl
+    f = open(os.path.join(os.path.dirname(os.path.abspath(path)), ".alerts_state.lock"), "a")
+    fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+    return f
 
 
 def load_state(path):
@@ -223,12 +233,95 @@ def load_state(path):
 
 
 def save_state(path, st):
+    st["version"] = SCHEMA_VERSION
     st["seen"] = st["seen"][-SEEN_MAX:]
     st["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(st, f, ensure_ascii=False, indent=1)
     os.replace(tmp, path)
+
+
+def acquire_lock(path):
+    import fcntl
+    f = open(os.path.join(os.path.dirname(os.path.abspath(path)), ".alerts_state.lock"), "a")
+    fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+    return f
+
+
+def norm_setup(v):
+    return re.sub(r"[\s/_\-]", "", (v or "")).upper()
+
+
+def is_h12h1_label(v):
+    return norm_setup(v) == "H12H1"
+
+
+def is_h12h1_setup(s):
+    if not s or not s.get("active"):
+        return False
+    sw = s.get("sweep") or {}
+    if sw.get("generic"):
+        return False
+    if s.get("setup_type"):
+        return is_h12h1_label(s.get("setup_type"))
+    return (sw.get("tf") or "").upper() == "H12"
+
+
+def close_setup(m, iso, reason, result=None):
+    # Beendetes Setup nach previous verschieben und den Markt zurücksetzen.
+    s = m.get("setup")
+    if not s:
+        return
+    old = dict(s)
+    old["active"] = False
+    old["closed"] = dict(time=iso, reason=reason)
+    m["previous"] = ((m.get("previous") or []) + [old])[-5:]
+    m["setup"] = None
+    if result:
+        m["last_trade"] = dict(result=result, time=iso, dir=s.get("dir"), setup_type=s.get("setup_type") or "H12 / H1")
+
+
+def setup_live(s, dt):
+    if not is_h12h1_setup(s) or s.get("invalidated"):
+        return False
+    last = (s.get("last_event") or {}).get("time") or s.get("start_time")
+    return (dt - datetime.fromisoformat(last)).total_seconds() <= MAX_AGE_DAYS * 86400
+
+
+def ignore_reason(s, ev, dt):
+    # None = Alarm gehört zu H12/H1 und wird angewendet; sonst Begründung.
+    kind = ev["kind"]
+    d = ev.get("dir", 0)
+    label = ev.get("setup_type")
+    live = setup_live(s, dt)
+    if label and not is_h12h1_label(label):
+        return f"Setup {label} ist kein H12/H1-Setup"
+    if kind == "sweep":
+        if (ev.get("tf") or "").upper() != "H12" or ev.get("generic") or not d:
+            return "kein gerichteter H12-Sweep"
+        return None
+    if kind == "msb":
+        if ev.get("tf") and ev.get("tf") != "H1":
+            return f"Market Structure Shift im {ev.get('tf')} ist kein H1-Bruch"
+        if label and is_h12h1_label(label):
+            return None
+        if live and not s.get("msb") and d and d == s.get("dir"):
+            return None
+        return "Market Structure Shift gehört zu keinem aktiven H12/H1-Setup"
+    if kind == "entry":
+        if not live:
+            return "Entry ohne aktives H12/H1-Setup"
+        if not d or d != s.get("dir"):
+            return "Entry passt nicht zur Richtung des aktiven H12/H1-Setup"
+        return None
+    if kind == "invalid":
+        if not live:
+            return "Invalidierung ohne aktives H12/H1-Setup"
+        if d and d != s.get("dir"):
+            return "Invalidierung passt nicht zur Richtung des aktiven H12/H1-Setups"
+        return None
+    return "kein LS-PRO-Alarm erkannt"
 
 
 def new_setup(direction):
@@ -246,13 +339,18 @@ def apply_event(st, ev, dt, subject):
     s = m.get("setup")
     action = None
 
+    reason = ignore_reason(s, ev, dt)
+    if reason:
+        hist = dict(time=iso, kind=kind, dir=d, subject=subject, text=ev["text"], action="ignored", ignored=True, reason=reason)
+        m["history"] = (m.get("history", []) + [hist])[-HISTORY_MAX:]
+        return "ignored: " + reason
+
     def archive(reason):
-        if m.get("setup"):
-            old = dict(m["setup"])
-            old["active"] = False
-            old["closed"] = dict(time=iso, reason=reason)
-            m.setdefault("previous", [])
-            m["previous"] = (m["previous"] + [old])[-5:]
+        close_setup(m, iso, reason)
+
+    if s and not setup_live(s, dt):
+        archive("abgelaufen oder kein H12/H1-Setup")
+        s = None
 
     if kind in ("sweep", "msb"):
         if s and s.get("active"):
@@ -272,6 +370,7 @@ def apply_event(st, ev, dt, subject):
             s["start_kind"] = kind
         if not s.get("dir") and d:
             s["dir"] = d
+        s["setup_type"] = "H12 / H1"
         if kind == "sweep":
             s["sweep"] = dict(time=iso, dir=d, tf=ev.get("tf"), level_name=ev.get("level_name"),
                               sweep_type=ev.get("sweep_type"), trend=ev.get("trend"), extra=ev.get("extra"),
@@ -282,7 +381,7 @@ def apply_event(st, ev, dt, subject):
                 s["trend"] = ev["trend"]
         else:
             s["msb"] = dict(time=iso, dir=d, tf=ev.get("tf"), text=ev["text"])
-            s["setup_type"] = ev.get("setup_type")
+            s["setup_type"] = "H12 / H1"
             if ev.get("trend"):
                 s["trend"] = ev["trend"]
             if ev.get("sweep_type"):
@@ -314,12 +413,9 @@ def apply_event(st, ev, dt, subject):
         else:
             action = "entry_ohne_setup"
     elif kind == "invalid":
-        if s and s.get("active") and (not d or not s.get("dir") or d == s["dir"]):
-            s["invalidated"] = dict(time=iso, text=ev["text"])
-            action = "invalidiert"
-        else:
-            action = "invalidierung_ohne_setup"
-    if s is not None and action in ("setup", "entry", "invalidiert"):
+        close_setup(m, iso, "Invalidierungs-Alarm", result="ungültig")
+        action = "invalidiert"
+    if s is not None and action in ("setup", "entry"):
         s["last_event"] = dict(time=iso, kind=kind, dir=d, subject=subject, text=ev["text"])
         m["setup"] = s
     hist = dict(time=iso, kind=kind, dir=d, subject=subject, text=ev["text"], action=action)
@@ -349,7 +445,10 @@ def ingest_one(st, date, subject, body):
         return res
     action = apply_event(st, ev, dt, subject)
     st["seen"].append(key)
-    res.update(result="applied", action=action, dir=ev.get("dir"))
+    if action and action.startswith("ignored: "):
+        res.update(result="ignored", reason=action[len("ignored: "):], dir=ev.get("dir"))
+    else:
+        res.update(result="applied", action=action, dir=ev.get("dir"))
     return res
 
 
@@ -360,8 +459,12 @@ def main():
     ap.add_argument("--batch", help="JSON-Datei mit Liste [{date, subject, body}, ...]")
     ap.add_argument("--state", default=DEFAULT_STATE)
     ap.add_argument("--dry-run", action="store_true", help="nur parsen, nichts schreiben")
+    ap.add_argument("--rebuild", action="store_true", help="mit --batch: Zustand aus dieser Liste komplett neu aufbauen")
     a = ap.parse_args()
-    st = load_state(a.state)
+    if a.rebuild and not a.batch:
+        ap.error("--rebuild nur zusammen mit --batch")
+    lock = acquire_lock(a.state)
+    st = dict(version=SCHEMA_VERSION, markets={}, seen=[], unmapped=[]) if a.rebuild else load_state(a.state)
     results = []
     if a.batch:
         items = json.load(open(a.batch, encoding="utf-8"))
@@ -373,8 +476,9 @@ def main():
             ap.error("--date ist erforderlich (oder --batch)")
         body = sys.stdin.read()
         results.append(ingest_one(st, a.date, a.subject, body))
-    if not a.dry_run and any(r["result"] != "duplicate" for r in results):
+    if not a.dry_run and (a.rebuild or any(r["result"] != "duplicate" for r in results)):
         save_state(a.state, st)
+    lock.close()
     print(json.dumps(results if a.batch else results[0], ensure_ascii=False))
 
 

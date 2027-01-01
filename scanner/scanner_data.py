@@ -468,23 +468,67 @@ def h12_trend(h12):
         return -1
     return 0
 
-def detect_sweeps(h12):
-    fh, fl = fractals(h12)
-    out = []
-    for i in range(5, len(h12)):
-        highs, lows = h12_levels(h12, i, fh, fl)
-        hi, lo, cl = float(h12.High.iloc[i]), float(h12.Low.iloc[i]), float(h12.Close.iloc[i])
-        swept_hi = [(n, v) for n, v in highs if hi > v and cl < v]
-        swept_lo = [(n, v) for n, v in lows if lo < v and cl > v]
-        if swept_hi and swept_lo:
-            out.append(dict(i=i, dir=0, double=True))
-            continue
-        if swept_lo:
-            n, v = min(swept_lo, key=lambda x: x[1])
-            out.append(dict(i=i, dir=1, level_name=" + ".join(sorted({a for a, _ in swept_lo})), level=v, extreme=lo))
-        if swept_hi:
-            n, v = max(swept_hi, key=lambda x: x[1])
-            out.append(dict(i=i, dir=-1, level_name=" + ".join(sorted({a for a, _ in swept_hi})), level=v, extreme=hi))
+def detect_sweeps(h12, n=2, max_age=220):
+    """HTF-LQ-Sweeps wie Liquidity School PRO (Nachbau aus /workspace/lq_backtest/backtest_h12h1.py):
+    Levels = aktive H12-Fraktale (strikt, 2/2, nicht per Schluss gebrochen) + Extrem der aktuellen Dealing Range.
+    Fraktal-Sweeps zaehlen nur im Discount (bullisch) bzw. Premium (baerisch) der Range; Doppelsweep ungueltig;
+    KMS-Bruch auf H12 setzt alle Sweeps zurueck. KEIN Vortag/Vorwoche."""
+    H, L, C = h12.High.values, h12.Low.values, h12.Close.values
+    def fr_hi(k):
+        if k < 2*n: return False
+        c = k - n; v = H[c]
+        return all(H[j] < v for j in range(k-2*n, k+1) if j != c)
+    def fr_lo(k):
+        if k < 2*n: return False
+        c = k - n; v = L[c]
+        return all(L[j] > v for j in range(k-2*n, k+1) if j != c)
+    trend = 0; rhi = rlo = run_hi = run_lo = last_fh = last_fl = float("nan")
+    fhs, fls, out = [], [], []
+    isn = lambda x: x != x
+    for k in range(len(h12)):
+        hi, lo, cl = float(H[k]), float(L[k]), float(C[k])
+        run_hi = hi if isn(run_hi) else max(run_hi, hi)
+        run_lo = lo if isn(run_lo) else min(run_lo, lo)
+        fhs = [(b_, p_) for b_, p_ in fhs if k - b_ <= max_age]
+        fls = [(b_, p_) for b_, p_ in fls if k - b_ <= max_age]
+        eq = rlo + 0.5*(rhi - rlo) if not (isn(rhi) or isn(rlo)) else float("nan")
+        sw_lo = [(b_, p_) for b_, p_ in fls if lo < p_ and cl > p_]
+        br_lo = [(b_, p_) for b_, p_ in fls if cl <= p_]
+        sw_hi = [(b_, p_) for b_, p_ in fhs if hi > p_ and cl < p_]
+        br_hi = [(b_, p_) for b_, p_ in fhs if cl >= p_]
+        ext_bull = (not isn(rlo)) and lo < rlo and cl > rlo
+        ext_bear = (not isn(rhi)) and hi > rhi and cl < rhi
+        bull = ext_bull or bool(sw_lo); bear = ext_bear or bool(sw_hi)
+        brk_up = (not isn(last_fh)) and cl > last_fh and trend != 1
+        brk_dn = (not isn(last_fl)) and cl < last_fl and trend != -1
+        if bull and bear:
+            out.append(dict(i=k, dir=0, double=True))
+        else:
+            if bull:
+                lvl = rlo if ext_bull else min(p_ for _, p_ in sw_lo)
+                if ext_bull or ((not isn(eq)) and (lvl <= eq or cl <= eq)):
+                    out.append(dict(i=k, dir=1, level_name=("Range-Tief (Extrem)" if ext_bull else "H12-Swing-Tief"), level=lvl, extreme=lo))
+            if bear:
+                lvl = rhi if ext_bear else max(p_ for _, p_ in sw_hi)
+                if ext_bear or ((not isn(eq)) and (lvl >= eq or cl >= eq)):
+                    out.append(dict(i=k, dir=-1, level_name=("Range-Hoch (Extrem)" if ext_bear else "H12-Swing-Hoch"), level=lvl, extreme=hi))
+        if br_lo:
+            fls = [x for x in fls if x not in set(br_lo)]
+        if br_hi:
+            fhs = [x for x in fhs if x not in set(br_hi)]
+        if brk_up:
+            trend = 1; rlo = run_lo; rhi = hi; run_hi = hi; last_fh = float("nan"); out = []
+        elif brk_dn:
+            trend = -1; rhi = run_hi; rlo = lo; run_lo = lo; last_fl = float("nan"); out = []
+        else:
+            if trend == 1: rhi = hi if isn(rhi) else max(rhi, hi)
+            elif trend == -1: rlo = lo if isn(rlo) else min(rlo, lo)
+        if trend == 0 and not (brk_up or brk_dn):
+            pass
+        if fr_hi(k):
+            last_fh = float(H[k-n]); fhs.append((k-n, last_fh))
+        if fr_lo(k):
+            last_fl = float(L[k-n]); fls.append((k-n, last_fl))
     return out
 
 def h1_pivots(h1, k=2):

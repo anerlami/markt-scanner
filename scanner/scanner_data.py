@@ -769,15 +769,253 @@ def chart_series(h4, n=60):
                 up=[r(x, 5) for x in up.tolist()],
                 lo=[r(x, 5) for x in lo.tolist()])
 
+
+# =====================================================================================
+# H12/H1 NUR aus TradingView-Alarmen (Liquidity School PRO), Stand alerts_state.json
+# Geschrieben von ingest_alert.py. Keine eigene Sweep-/MSB-Erkennung aus Kursen mehr.
+# =====================================================================================
+ALERTS_STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "alerts_state.json")
+ALERT_MAX_AGE_DAYS = 5  # Setup läuft 5 Tage nach seinem letzten Alarm ab
+
+def load_alerts_state():
+    try:
+        with open(ALERTS_STATE, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {"markets": {}}
+    except Exception as e:
+        print("alerts_state.json nicht lesbar:", e, file=sys.stderr)
+        return {"markets": {}}
+
+def _alert_dt(iso):
+    return pd.Timestamp(iso).tz_convert(VIENNA)
+
+def _alert_de(iso):
+    return _alert_dt(iso).strftime("%d.%m. %H:%M")
+
+def _empty_steps(detail="offen"):
+    return [
+        dict(key="sweep", label="H12 Sweep", status="pending", detail=detail),
+        dict(key="msb", label="H1 Bruch (MSB)", status="pending", detail=detail),
+        dict(key="entry", label="Entry", status="pending", detail=detail),
+        dict(key="tp1", label="TP", status="pending", detail=detail),
+        dict(key="tp2", label="TP2", status="pending", detail=detail),
+    ]
+
+def _after(h1, t0):
+    """H1-Kerzen, die nach dem Zeitpunkt t0 enden (die Kerze, in der der Alarm kam, zählt mit)."""
+    if h1 is None or not len(h1):
+        return h1
+    return h1[h1.index + pd.Timedelta(hours=1) > t0]
+
+def h12h1_from_alerts(mk, h1, now, state):
+    kind = mk["kind"]
+    nowts = pd.Timestamp(now).tz_convert(VIENNA)
+    res = dict(state="KEIN SETUP (kein Alarm)", dir=0, notes=[], source="TradingView-Alarm",
+               monday_block=nowts.weekday() == 0)
+    m = (state.get("markets") or {}).get(mk["id"]) or {}
+    s = m.get("setup")
+    if not s or not s.get("active"):
+        res["notes"].append("kein TradingView-Alarm von Liquidity School PRO für diesen Markt")
+        res["steps"] = _empty_steps("kein Alarm")
+        return res
+
+    d = int(s.get("dir") or 0)
+    sw, msb, ea = s.get("sweep"), s.get("msb"), s.get("entry_alert")
+    lv = s.get("levels") or {}
+    entry, sl, tp, tp2 = lv.get("entry"), lv.get("sl"), lv.get("tp"), lv.get("tp2")
+    last_iso = (s.get("last_event") or {}).get("time") or s.get("start_time")
+    setup_type = s.get("setup_type")
+    res.update(dir=d, setup_type=setup_type, sweep_type=s.get("sweep_type"),
+               alert_start=_alert_de(s["start_time"]), last_alert_time=_alert_de(last_iso),
+               trend_alert=s.get("trend"))
+    if s.get("trend"):
+        res["kms"] = s["trend"]
+    if sw:
+        res["sweep_time"] = _alert_de(sw["time"])
+        name = sw.get("sweep_type") or "Sweep"
+        if sw.get("level_name"):
+            name += " · " + ("unterhalb " if d == 1 else "oberhalb ") + sw["level_name"]
+        if sw.get("generic"):
+            name = "Sweep-Alarm ohne Richtung/Details"
+        res["sweep_level_name"] = name
+    if msb:
+        res["msb_time"] = _alert_de(msb["time"])
+
+    price = float(h1.Close.iloc[-1]) if h1 is not None and len(h1) else None
+    res["price_now"] = price
+    if entry is not None and price is not None:
+        res["dist_entry"] = price - entry
+        res["dist_entry_pct"] = (price - entry) / entry * 100
+
+    filled = filled_by_alert = None
+    tp_hit = sl_hit = None
+    missed = False
+    if ea:
+        filled = filled_by_alert = _alert_dt(ea["time"])
+        res["entry_time"] = _alert_de(ea["time"])
+        res["entry_source"] = "Entry-Alarm (" + (ea.get("kind") or "entry") + ")"
+
+    # Proxy-Check: Yahoo-Kurse (z. B. ES=F für SPX500, GC=F für Gold) können vom TradingView-Feed abweichen.
+    price_ok = True
+    if msb and entry is not None and sl is not None and len(h1):
+        ref0 = _alert_dt(msb["time"])
+        before = h1[h1.index + pd.Timedelta(hours=1) <= ref0]
+        if len(before):
+            c0 = float(before.Close.iloc[-1])
+            risk0 = abs(entry - sl)
+            if risk0 > 0 and abs(c0 - entry) > max(3 * risk0, 0.004 * entry):
+                price_ok = False
+                res["notes"].append(f"Kursdaten ({mk['proxy']}) weichen vom Alarm-Entry ab (Schluss vor dem Alarm {fmt(c0, kind)}); Entry/TP/SL nicht aus Kursen beurteilt")
+    res["price_check"] = price_ok
+    if msb and len(h1) and price_ok:
+        ref = _alert_dt(msb["time"])
+        for t, row in _after(h1, ref).iterrows():
+            hi_, lo_ = float(row.High), float(row.Low)
+            t_end = t + pd.Timedelta(hours=1)
+            if filled is None:
+                if entry is None:
+                    break
+                touched = lo_ <= entry if d == 1 else hi_ >= entry
+                if touched:
+                    filled = t
+                    res["entry_time"] = ts_de(t)
+                    res["entry_source"] = "Kurs hat Entry-Level erreicht"
+                    # gleiche Kerze: SL zuerst annehmen (konservativ)
+                    if sl is not None and ((d == 1 and lo_ <= sl) or (d == -1 and hi_ >= sl)):
+                        sl_hit = t
+                        break
+                    if tp is not None and ((d == 1 and hi_ >= tp) or (d == -1 and lo_ <= tp)):
+                        tp_hit = t
+                        break
+                    continue
+                if tp is not None and ((d == 1 and hi_ >= tp) or (d == -1 and lo_ <= tp)):
+                    missed = True
+                    res["missed_time"] = ts_de(t)
+                    break
+                if sl is not None and ((d == 1 and lo_ <= sl) or (d == -1 and hi_ >= sl)):
+                    sl_hit = t
+                    res["sl_before_entry"] = True
+                    break
+            else:
+                if filled_by_alert is not None:
+                    if t < filled_by_alert:
+                        continue  # erst ab der Kerze, in der der Entry-Alarm kam
+                elif t <= filled:
+                    continue
+                if sl is not None and ((d == 1 and lo_ <= sl) or (d == -1 and hi_ >= sl)):
+                    sl_hit = t
+                    break
+                if tp is not None and ((d == 1 and hi_ >= tp) or (d == -1 and lo_ <= tp)):
+                    tp_hit = t
+                    break
+    if filled is not None and pd.Timestamp(filled).tz_convert(VIENNA).weekday() == 0:
+        res["monday_entry"] = True
+    if tp_hit is not None:
+        res["tp1_hit"] = ts_de(tp_hit)
+    if sl_hit is not None:
+        res["sl_hit"] = ts_de(sl_hit)
+
+    notes = res["notes"]
+    invalid_reason = None
+    if s.get("invalidated"):
+        invalid_reason = "Invalidierungs-Alarm am " + _alert_de(s["invalidated"]["time"])
+    age_days = (nowts - _alert_dt(last_iso)).total_seconds() / 86400
+    res["age_days"] = round(age_days, 1)
+    expired = age_days > ALERT_MAX_AGE_DAYS
+    if invalid_reason:
+        res["state"] = "UNGÜLTIG"; notes.append(invalid_reason)
+    elif expired:
+        res["state"] = "UNGÜLTIG"; notes.append(f"abgelaufen: letzter Alarm vor mehr als {ALERT_MAX_AGE_DAYS} Tagen ({_alert_de(last_iso)})")
+    elif sl_hit is not None:
+        res["state"] = "UNGÜLTIG"
+        notes.append(("SL vor dem Entry durchlaufen am " if res.get("sl_before_entry") else "SL nach Entry getroffen am ") + ts_de(sl_hit) + " (Kursdaten)")
+    elif missed:
+        res["state"] = "UNGÜLTIG"; notes.append("TP vor dem Entry erreicht am " + res["missed_time"] + " (Kursdaten)")
+    elif tp_hit is not None:
+        res["state"] = "ABGESCHLOSSEN (TP)"; notes.append("TP nach Entry erreicht am " + ts_de(tp_hit) + " (Kursdaten)")
+    elif filled is not None:
+        res["state"] = "ENTRY ERREICHT"
+    elif msb:
+        res["state"] = "MSB BESTÄTIGT – LIMIT @ " + (fmt(entry, kind) if entry is not None else "–")
+    elif sw:
+        res["state"] = "SWEEP ERKANNT (warte auf MSB)"
+        if sw.get("wait_for"):
+            notes.append("Alarm: warte auf " + sw["wait_for"] + " MSB")
+    else:
+        res["state"] = "KEIN SETUP (kein Alarm)"
+
+    side = "bullisch" if d == 1 else ("bärisch" if d == -1 else "ohne Richtung")
+    if sw:
+        notes.append(f"Quelle TradingView-Alarm: {side} Sweep-Alarm am {res['sweep_time']}" + (f" ({s.get('sweep_type')})" if s.get("sweep_type") else ""))
+    if msb:
+        notes.append(f"Quelle TradingView-Alarm: {side} Market Structure Shift" + (f" im {msb.get('tf')}" if msb.get("tf") else "") + f" am {res['msb_time']}" + (f", Setup {setup_type}" if setup_type else ""))
+        if not sw:
+            notes.append("kein H12-Sweep-Alarm zu diesem Setup" + (f" (Art des Sweeps laut Alarm: {s.get('sweep_type')})" if s.get("sweep_type") else ""))
+    if lv:
+        notes.append("Entry/SL/TP aus dem Alarm: " + " / ".join(fmt(x, kind) if x is not None else "–" for x in (entry, sl, tp)))
+    if ea:
+        notes.append(f"Entry-Alarm ({ea.get('kind')}) am {_alert_de(ea['time'])}")
+    if (msb or ea) and price_ok:
+        notes.append("Entry erreicht / TP / SL nach dem Alarm aus den Kursdaten (H1) beurteilt")
+    elif (msb or ea) and ea:
+        notes.append("Entry erreicht nur laut Entry-Alarm")
+    if setup_type and "H12" not in setup_type:
+        notes.append(f"Achtung: Alarm gehört zum Setup {setup_type}, nicht H12/H1")
+
+    invalid = res["state"] == "UNGÜLTIG"
+    steps = _empty_steps()
+    if sw:
+        steps[0].update(status="done", detail=_alert_de(sw["time"]) + " Alarm")
+    elif msb:
+        steps[0]["detail"] = "kein Sweep-Alarm"
+    if msb:
+        steps[1].update(status="done", detail=_alert_de(msb["time"]) + " Alarm")
+    elif sw:
+        steps[1]["detail"] = "warte auf MSB-Alarm"
+    if entry is not None:
+        steps[2]["label"] = "Entry " + fmt(entry, kind)
+    if filled is not None:
+        steps[2].update(status="done", detail="erreicht " + res["entry_time"] + (" (Alarm)" if ea else " (Kurs)"))
+    elif msb and not invalid:
+        steps[2]["detail"] = "Limit gesetzt"
+    if tp is not None:
+        steps[3]["label"] = "TP " + fmt(tp, kind)
+    if tp_hit is not None:
+        steps[3].update(status="done", detail=ts_de(tp_hit) + " (Kurs)")
+    if tp2 is not None:
+        steps[4]["label"] = "TP2 " + fmt(tp2, kind)
+    else:
+        steps[4]["detail"] = "kein TP2 im Alarm"
+    if sl_hit is not None and filled is not None and not res.get("sl_before_entry"):
+        steps.append(dict(key="invalid", label="Stop-Loss", status="failed", detail="SL " + ts_de(sl_hit)))
+    elif invalid:
+        for st in steps:
+            if st["status"] == "pending":
+                st["detail"] = "entfallen" if st["key"] != "tp2" else st["detail"]
+        nxt = next((st for st in steps if st["status"] != "done" and st["key"] != "tp2"), None)
+        if nxt is not None:
+            nxt["status"] = "failed"
+            nxt["detail"] = "verpasst" if missed else ("abgelaufen" if expired else "ungültig")
+    res["steps"] = steps
+    res["entry"], res["sl"], res["tp1"] = entry, sl, tp
+    if tp2 is not None:
+        res["tp2"] = tp2
+    return res
+
+def h12_trace_alerts(mk, s):
+    return ["H12/H1 (nur TradingView-Alarme): " + s["state"] + ((" – " + "; ".join(s["notes"])) if s.get("notes") else "") + "."]
+
 def main():
     now = datetime.now(VIENNA)
+    alert_state = load_alerts_state()
     out = dict(generated_at=now.isoformat(), stand=now.strftime("%d.%m.%Y %H:%M"), timezone="Europe/Vienna", markets=[], errors=[])
     for mk in MARKETS:
         try:
             h, d = load(mk["yahoo"])
             h4 = build_h4(h, now)
             h1c = closed_h1(h, now)
-            setup = h12h1_with_steps(h1c, now, mk["kind"])
+            setup = h12h1_from_alerts(mk, h, now, alert_state)
             dd = drop_incomplete_daily(d, mk["kind"], now)
             h4m = tf_metrics(h4)
             dm = tf_metrics(dd)
@@ -789,7 +1027,7 @@ def main():
                 price=r(h4m["close"], 5), price_fmt=fmt(h4m["close"], mk["kind"]),
                 h4=clean(h4m), d1=clean(dm), daily_last=daily_last, spark=spark, chart=chart_series(h4),
                 last_alert=LAST_ALERTS.get(mk["id"]),
-                trace=trace(mk, h4m, dm, sc) + h12_trace(mk, setup),
+                trace=trace(mk, h4m, dm, sc) + h12_trace_alerts(mk, setup),
                 h12h1=setup_clean(setup),
                 price_h1=r(float(h1c.Close.iloc[-1]), 5),
                 price_h1_fmt=fmt(float(h1c.Close.iloc[-1]), mk["kind"]),

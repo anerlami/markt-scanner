@@ -14,7 +14,7 @@ for m in j['markets']:
              kms=s.get('kms'), sweep_time=s.get('sweep_time'), sweep_level_name=s.get('sweep_level_name'), sweep_level=f(s.get('sweep_level')),
              sweep_extreme=f(s.get('sweep_extreme')), msb_time=s.get('msb_time'), msb_level=f(s.get('msb_level')),
              zone_lo=f(s.get('zone_lo')), zone_hi=f(s.get('zone_hi')), entry=f(s.get('entry')), sl=f(s.get('sl')), tp1=f(s.get('tp1')), tp2=f(s.get('tp2')),
-             steps=s['steps'], dist_entry_pct=rr(s.get('dist_entry_pct')), entry_time=s.get('entry_time'), tp1_hit=s.get('tp1_hit'), age_h12=s.get('age_h12'))
+             steps=s['steps'], dist_entry_pct=rr(s.get('dist_entry_pct')), entry_time=s.get('entry_time'), tp1_hit=s.get('tp1_hit'), age_h12=s.get('age_h12'), source=s.get('source'), setup_type=s.get('setup_type'), sweep_type=s.get('sweep_type'), last_alert_time=s.get('last_alert_time'), entry_source=s.get('entry_source'))
     out.append(dict(
         id=m['id'], name=m['name'], tv=m['tv'], proxy=m['proxy'], kind=k, rank=m['rank'],
         price=m['price_h1_fmt'], score=m['score'], signal=m['signal'], direction=m['direction'], reasons=m['reasons'],

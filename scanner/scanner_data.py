@@ -511,7 +511,7 @@ def h12h1_setup(h1, now, kind):
     t0 = h12.index[i]
     t_close = t0 + pd.Timedelta(hours=12)
     trend = h12_trend(h12.iloc[:i])
-    res.update(dir=d, sweep_time=ts_de(t0), sweep_level=sw["level"], sweep_level_name=sw["level_name"],
+    res.update(dir=d, sweep_time=ts_de(t0) + "–" + pd.Timestamp(t_close).tz_convert(VIENNA).strftime("%d.%m. %H:%M"), sweep_level=sw["level"], sweep_level_name=sw["level_name"],
                sweep_extreme_candle=sw["extreme"], h12_trend=trend,
                kms=("Pro KMS" if trend == d else ("Counter KMS" if trend == -d else "KMS neutral")))
     age = len(h12) - 1 - i

@@ -8,14 +8,14 @@ und schreibt /workspace/scanner/scanner_data.json.
 
 Aufruf:  /workspace/us100_trades/.venv/bin/python /workspace/scanner/scanner_data.py
 """
-import json, math, sys, os
+import json, math, sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 import pandas as pd
 import yfinance as yf
 
 VIENNA = ZoneInfo("Europe/Vienna")
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scanner_data.json")
+OUT = "/workspace/scanner/scanner_data.json"
 
 # Märkte = aktuelle TradingView-Alarme (Konto Anerlami), Stand 01.01.2027 laut Trading Experte.
 # alert_levels: nur Preisalarme, die aktuell noch in der Alarmliste stehen (beide ausgelöst, "nur einmal").
@@ -344,7 +344,7 @@ def trace(mk, h4m, dm, sc):
 # Quellen: /workspace/strategie_q1_2025/regeln.txt und liquidity_faq.txt (+ FAQ-Auswertung faq_regeln.md)
 #
 # Festgelegte Regeln (Dokumente sind teils vage, Wahl jeweils angegeben):
-# - H12-Raster: 00:00–12:00 und 12:00–24:00 Europe/Vienna, nur abgeschlossene H12-Kerzen.
+# - H12-Raster wie TradingView: Forex/CFD ab 17:00 New York (= 23/11 Uhr Wien), Krypto ab 00:00 UTC; Tag/Woche ebenso, nur abgeschlossene H12-Kerzen.
 # - H12-Swing: Fractal mit 2 Kerzen links und rechts; bestätigt erst nach Schluss der 2. rechten Kerze.
 # - Liquiditätslevel für Kerze i: jüngstes bestätigtes H12-Fractal-Hoch/-Tief vor i, das seit seiner
 #   Entstehung von keiner H12-Kerze über-/unterschritten wurde; zusätzlich Vortageshoch/-tief (PDH/PDL)
@@ -370,9 +370,28 @@ def closed_h1(h, now):
     x = h[h.index + pd.Timedelta(hours=1) <= pd.Timestamp(now)]
     return x
 
+SESSION = {"tz": "America/New_York", "start_h": 17}  # TradingView-Forex/CFD: Tag beginnt 17:00 New York = 23:00 Wien
+
+def set_session(kind):
+    global SESSION
+    if kind == "crypto":
+        SESSION = {"tz": "UTC", "start_h": 0}      # TradingView-Krypto: 00:00 UTC
+    else:
+        SESSION = {"tz": "America/New_York", "start_h": 17}
+
+def session_day(t):
+    x = pd.Timestamp(t).tz_convert(SESSION["tz"]) + pd.Timedelta(hours=24 - SESSION["start_h"]) if SESSION["start_h"] else pd.Timestamp(t).tz_convert(SESSION["tz"])
+    return x.date()
+
 def build_h12(h1):
-    h12 = h1.resample("12h", origin="epoch", label="left", closed="left").agg(
+    loc = h1.tz_convert(SESSION["tz"]) if h1.index.tz is not None else h1
+    # Kerzenbeginn nach lokaler Session-Uhrzeit (DST-fest): Stunde auf (start_h + k*12) abrunden
+    li = loc.index.floor("h")
+    shift = pd.to_timedelta(((li.hour - SESSION["start_h"]) % 12), unit="h")
+    key = li - shift
+    h12 = loc.groupby(key).agg(
         {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna(subset=["Close"])
+    h12.index = pd.DatetimeIndex(h12.index).tz_convert(VIENNA)
     if len(h1):
         last_end = h1.index[-1] + pd.Timedelta(hours=1)
         h12 = h12[h12.index + pd.Timedelta(hours=12) <= last_end]
@@ -407,8 +426,8 @@ def h12_levels(h12, i, fh, fl):
         lows.append(("H12-Fractal-Tief", lvl))
         break
     t = h12.index[i]
-    dates = pd.Series([pd.Timestamp(x).date() for x in h12.index])
-    day = pd.Timestamp(t).date()
+    dates = pd.Series([session_day(x) for x in h12.index])
+    day = session_day(t)
     prev_days = sorted({d for d in dates if d < day})
     if prev_days:
         pd_ = prev_days[-1]
@@ -420,8 +439,8 @@ def h12_levels(h12, i, fh, fl):
             highs.append(("Vortageshoch", pdh))
         if not (before.any() and L[before].min() < pdl):
             lows.append(("Vortagestief", pdl))
-    wk = pd.Timestamp(t).isocalendar()
-    weeks = [pd.Timestamp(x).isocalendar() for x in h12.index]
+    wk = pd.Timestamp(session_day(t)).isocalendar()
+    weeks = [pd.Timestamp(session_day(x)).isocalendar() for x in h12.index]
     cur = (wk.year, wk.week)
     prevw = sorted({(w.year, w.week) for w in weeks if (w.year, w.week) < cur})
     if prevw:
@@ -474,9 +493,10 @@ def ts_de(t):
     return pd.Timestamp(t).tz_convert(VIENNA).strftime("%d.%m. %H:%M")
 
 def h12h1_setup(h1, now, kind):
+    set_session(kind)
     h12 = build_h12(h1)
     res = dict(state="KEIN SETUP", dir=0, notes=[], monday_block=pd.Timestamp(now).tz_convert(VIENNA).weekday() == 0,
-               h12_bars=int(len(h12)), grid="H12 00–12 / 12–24 Uhr Europe/Vienna")
+               h12_bars=int(len(h12)), grid=("H12 01–13 / 13–01 Uhr Wien (00:00 UTC, wie TradingView-Krypto)" if kind == "crypto" else "H12 23–11 / 11–23 Uhr Wien (Tagesbeginn 17:00 New York, wie TradingView)"))
     if len(h12) < 12 or len(h1) < 60:
         res["notes"].append("zu wenig Daten")
         return res

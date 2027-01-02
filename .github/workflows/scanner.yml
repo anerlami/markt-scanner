@@ -2,8 +2,8 @@ name: Markt-Scanner neu berechnen
 
 on:
   schedule:
-    # Werktags alle 15 Minuten, ganztägig (Wiener Zeit)
-    - cron: "*/15 * * * 1-5"
+    # Werktags alle 5 Minuten, ganztägig (Wiener Zeit)
+    - cron: "*/5 * * * 1-5"
       timezone: "Europe/Vienna"
     # Wochenende alle 4 Stunden (Bitcoin handelt durchgehend)
     - cron: "5 */4 * * 0,6"

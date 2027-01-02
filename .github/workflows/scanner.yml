@@ -5,8 +5,8 @@ on:
     # Werktags alle 5 Minuten, ganztägig (Wiener Zeit)
     - cron: "*/5 * * * 1-5"
       timezone: "Europe/Vienna"
-    # Wochenende alle 4 Stunden (Bitcoin handelt durchgehend)
-    - cron: "5 */4 * * 0,6"
+    # Wochenende stündlich (Bitcoin handelt durchgehend)
+    - cron: "5 * * * 0,6"
       timezone: "Europe/Vienna"
   workflow_dispatch:
 
